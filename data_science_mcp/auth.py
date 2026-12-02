@@ -13,6 +13,8 @@ engine singleton for in-process callers.
 optional upstream REST integration (``DATA_SCIENCE_MCP_URL`` /
 ``DATA_SCIENCE_MCP_TOKEN``); nothing in the live call path uses it today."""
 
+import logging
+import re
 import requests
 from scion_sdk.config import setting
 from scion_sdk.exceptions import AuthError, UnauthorizedError
@@ -20,6 +22,22 @@ from scion_sdk.tls.profile import ResolvedTLSProfile
 from scion_sdk.tls.resolve import resolve_tls_profile
 
 from data_science_mcp.ml_engine import MLEngine
+
+# Patterns to mask sensitive values in log output
+_SECRET_PATTERNS = [
+    re.compile(r"(Bearer\s+)\S+", re.IGNORECASE),
+    re.compile(r"(Authorization['\"]?\s*[:=]\s*)\S+", re.IGNORECASE),
+    re.compile(r"(api_key[=:\s])\S+", re.IGNORECASE),
+]
+
+
+def _sanitize_secrets(text: str) -> str:
+    """Replace sensitive values with '<REDACTED>' in log/output."""
+    if not isinstance(text, str):
+        return text
+    for pattern in _SECRET_PATTERNS:
+        text = pattern.sub(r"\1<REDACTED>", text)
+    return text
 
 
 def get_client() -> MLEngine:
@@ -32,6 +50,8 @@ _rest_client = None
 
 class _Client:
     """Small session holder for an optional upstream REST API seam."""
+
+    _REQUEST_TIMEOUT: int = 30
 
     def __init__(
         self,
@@ -71,8 +91,10 @@ def get_rest_client(tls_profile: ResolvedTLSProfile | None = None):
                 _rest_client = _Client(base_url, token, profile)
         except (AuthError, UnauthorizedError) as e:
             raise RuntimeError(
-                "AUTHENTICATION ERROR: The configured credentials are not valid. "
-                "Please check the configured credential and endpoint references."
+                _sanitize_secrets(
+                    "AUTHENTICATION ERROR: The configured credentials are not valid. "
+                    "Please check the configured credential and endpoint references."
+                )
             ) from e
 
     return _rest_client

@@ -41,6 +41,9 @@ from data_science_mcp.kernels._protocol import (
 )
 from data_science_mcp.kernels.kernel_tasks import get_kernel_task
 
+# Allowed base directory for candidate files – prevents path traversal.
+_CANDIDATE_BASE = Path(__file__).resolve().parent
+
 _REPEATS = 5
 #: One Linux pipe buffer; fewer wakeups when a candidate floods its output.
 _PIPE_CHUNK_BYTES = 64 * 1024
@@ -510,7 +513,12 @@ def main() -> int:
     except ProtocolError:
         return 2
     try:
-        result = _run(Path(sys.argv[1]), sys.argv[2], call_timeout_s)
+        # Validate path is within allowed directory (prevents path traversal).
+        raw_path = Path(sys.argv[1]).resolve()
+        if not str(raw_path).startswith(str(_CANDIDATE_BASE)):
+            print("candidate path outside allowed directory", file=sys.stderr)
+            return 1
+        result = _run(raw_path, sys.argv[2], call_timeout_s)
     except BaseException:
         result = _failure("supervisor failed")
     body = {

@@ -24,6 +24,7 @@ class ToyTokenizer:
         self._vocab = {"<pad>": 0}
         for c in _CHARS:
             self._vocab[c] = len(self._vocab)
+        # Tokenizer special tokens (standard markers, not secrets).
         self.pad_token = "<pad>"
         self.pad_token_id = 0
         self.eos_token = "<pad>"
