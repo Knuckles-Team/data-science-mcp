@@ -20,6 +20,7 @@
       "get_pareto_frontier",
       "grade_response",
       "interpretability_reference",
+      "list_training_runs",
       "load_dataset",
       "predict",
       "rank_models",

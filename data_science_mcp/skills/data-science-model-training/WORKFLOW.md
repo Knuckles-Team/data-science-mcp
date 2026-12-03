@@ -45,6 +45,7 @@ for CSV datasets.
 | `predict` | Predict with a fitted `model_id` over a list of feature dicts |
 | `evaluate_model` | Score a `model_id` on the `train`/`test` split |
 | `rank_models` | Rank all fitted models by stored test R² |
+| `list_training_runs` | Read the run registry: runs with dataset version, validation metrics and baseline run |
 | `evolve_model_class` | Submit `(performance, complexity)` for a class to the Pareto frontier |
 | `get_pareto_frontier` | Read the current non-dominated model-class set |
 

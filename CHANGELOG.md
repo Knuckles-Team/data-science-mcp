@@ -5,6 +5,11 @@ All notable changes to `data-science-mcp` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.3.13] - 2026-12-03
+
+### Changed
+- Serve upload_teacher_scores (named scorer, median of DISTILL_SAMPLES in 16-bit fixed point, min/max fidelity bounds, SCORER_UNKNOWN refusal, actor required) and list_training_runs (run registry with dataset, metrics and baseline run). Untrack the generated spec status files.
+
 ## [2.3.12] - 2026-12-03
 
 ### Changed

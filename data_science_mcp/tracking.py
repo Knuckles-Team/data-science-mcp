@@ -28,6 +28,28 @@ from typing import Any
 
 logger = logging.getLogger("data_science_mcp.tracking")
 
+#: Finished runs of this process, newest last (no persisted run store exists).
+_RUN_REGISTRY: list[dict[str, Any]] = []
+_RUN_REGISTRY_LIMIT = 1000
+
+
+def recorded_runs(dataset_version: str | None = None) -> list[dict[str, Any]]:
+    """The finished runs of this process as registry records, oldest first.
+
+    Each record carries the run name, its dataset version, the summary
+    validation metrics and the baseline run (the run it derives from).
+    """
+    return [
+        dict(r)
+        for r in _RUN_REGISTRY
+        if dataset_version is None or r["dataset_version"] == dataset_version
+    ]
+
+
+def clear_recorded_runs() -> None:
+    """Forget every recorded run (tests, and a fresh process-local registry)."""
+    _RUN_REGISTRY.clear()
+
 
 class RunTracker:
     """Lazy, best-effort experiment tracker (mlflow / wandb / none + KG mirror)."""
@@ -141,6 +163,15 @@ class RunTracker:
             except Exception:
                 pass
         payload = self.provenance()
+        _RUN_REGISTRY.append(
+            {
+                "run_name": payload["run_name"],
+                "dataset_version": payload["dataset_version"],
+                "metrics": dict(payload["summary"]),
+                "baseline_run": payload["parent_run"],
+            }
+        )
+        del _RUN_REGISTRY[:-_RUN_REGISTRY_LIMIT]
         if self.kg_log:
             _kg_mirror(payload)
         self._active = False
@@ -197,4 +228,4 @@ def _kg_mirror(payload: dict[str, Any]) -> None:
     log_provenance(payload)
 
 
-__all__ = ["RunTracker"]
+__all__ = ["RunTracker", "clear_recorded_runs", "recorded_runs"]

@@ -205,6 +205,19 @@ def register_model_evolution_tools(mcp: FastMCP) -> None:
         }
 
     @mcp.tool(tags={"model-evolution"})
+    async def list_training_runs(
+        dataset_version: str | None = Field(
+            default=None, description="Only runs trained on this dataset version"
+        ),
+    ) -> dict:
+        """Read the run registry: each training run with its dataset, validation
+        metrics and baseline run."""
+        from data_science_mcp.tracking import recorded_runs  # PLC0415
+
+        runs = recorded_runs(dataset_version)
+        return {"runs": runs, "count": len(runs)}
+
+    @mcp.tool(tags={"model-evolution"})
     async def rank_models(
         ctx: Context | None = Field(
             default=None, description="MCP context for progress reporting"

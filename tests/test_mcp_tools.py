@@ -698,3 +698,36 @@ async def test_mcp_prompts():
     assert "data-science-mcp-data-scientist" in prompts
     assert "model_evolution_workflow" not in prompts
     assert "interpretability_audit" not in prompts
+
+
+@pytest.mark.spec("CONN-DATA-SCIENCE-MCP-DATA-PLATFORM-OPERATIONS-R001")
+@pytest.mark.asyncio
+async def test_run_registry_read_returns_metrics_and_baseline():
+    """CONN-DATA-SCIENCE-MCP-DATA-PLATFORM-OPERATIONS-R001: runs carry metrics and a baseline id."""
+    from data_science_mcp.tracking import RunTracker, clear_recorded_runs
+
+    clear_recorded_runs()
+    try:
+        RunTracker(run_name="base", dataset_version="ds:1").start().end({"accuracy": 0.8})
+        RunTracker(
+            run_name="next", dataset_version="ds:1", parent_run="base"
+        ).start().end({"accuracy": 0.9})
+        RunTracker(run_name="other", dataset_version="ds:2").start().end({})
+        _, mcp = build_server("data_science_mcp", command_args=[])
+        from fastmcp import Client
+
+        async with Client(mcp) as client:
+            result = await client.call_tool(
+                "list_training_runs", {"dataset_version": "ds:1"}
+            )
+            everything = await client.call_tool("list_training_runs", {})
+        payload = result.structured_content
+        assert payload["count"] == 2
+        by_name = {r["run_name"]: r for r in payload["runs"]}
+        assert by_name["base"]["baseline_run"] is None
+        assert by_name["next"]["baseline_run"] == "base"
+        assert by_name["next"]["metrics"] == {"accuracy": 0.9}
+        assert by_name["next"]["dataset_version"] == "ds:1"
+        assert everything.structured_content["count"] == 3
+    finally:
+        clear_recorded_runs()

@@ -26,7 +26,8 @@
       "train_ppo",
       "train_reward",
       "train_sft",
-      "train_tokenizer"
+      "train_tokenizer",
+      "upload_teacher_scores"
     ],
     "skills": [
       "data-science-llm-finetuning",

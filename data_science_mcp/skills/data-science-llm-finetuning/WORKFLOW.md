@@ -50,6 +50,7 @@ the pipeline shape on CPU/CI.
 | `train_reward` | Bradley-Terry reward model on preference pairs |
 | `train_ppo` | Actor-critic PPO on scored rollouts |
 | `train_grpo` | GRPO on advantage-tagged groups |
+| `upload_teacher_scores` | Score documents with a named scorer (median of `DISTILL_SAMPLES`) and upload the Q16 teacher judgments |
 | `pretrain_model` | Causal LM from random init (`spec` architecture knobs) |
 | `train_tokenizer` | Byte-level BPE tokenizer from a text corpus |
 | `merge_adapters_ties` | TIES-merge task vectors onto a base (`density`, `scaling`) |

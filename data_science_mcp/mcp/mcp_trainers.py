@@ -375,3 +375,86 @@ def _dispatch(kind: str, dataset_json: str, options_json: str, runner) -> str:
         return json.dumps({"error": f"invalid json: {type(e).__name__}"})
     except Exception:  # pragma: no cover - defensive
         return json.dumps({"error": "Operation failed"})
+
+
+SCORER_UNKNOWN = "SCORER_UNKNOWN"
+
+
+async def _engine_uploader() -> Any:
+    """The score uploader bound to the configured engine (``MEDULLA_*`` settings)."""
+    from medulla.client import MedullaClient  # PLC0415
+    from scion_sdk.credentials.resolution import resolve_secret_reference  # PLC0415
+    from scion_sdk.decide.distilled_upload import DistilledScoreUploader  # PLC0415
+    from scion_sdk.decide.transport import GeneratedTransport  # PLC0415
+    from scion_sdk.ingest.engine import EngineSettings  # PLC0415
+
+    settings = EngineSettings.from_settings()
+    if settings is None:
+        raise RuntimeError("the engine is not configured: set MEDULLA_ENDPOINT")
+    client = await MedullaClient.connect(
+        auth_secret=resolve_secret_reference(settings.auth_secret_ref, None),
+        graph_name=settings.graph,
+        verified_context=settings.verified_context(("decision:write",)),
+        **settings.address(),
+    )
+    return DistilledScoreUploader(
+        GeneratedTransport(client=client, graph=settings.graph), settings.tenant
+    )
+
+
+#: Async callable returning an uploader with ``upload(scorer_id, scorer_revision,
+#: judgments)``; defaults to the one bound to the configured engine. Tests replace it.
+uploader_factory: Any = _engine_uploader
+
+
+def register_distilled_score_tools(mcp: FastMCP) -> None:
+    """Register ``upload_teacher_scores`` (tag ``model-training``)."""
+    from scion_sdk.mcp.actor_binding import ACTOR_REQUIRED_META  # PLC0415
+
+    @mcp.tool(tags={"model-training"}, meta={ACTOR_REQUIRED_META: True})
+    async def upload_teacher_scores(
+        scorer_id: str,
+        scorer_revision: int,
+        documents: list[dict[str, Any]],
+    ) -> dict[str, Any]:
+        """Score documents with a named scorer and upload the teacher judgments.
+
+        Each document is ``{"document_id", "input", "output", "context"?}``. The
+        scorer runs ``DISTILL_SAMPLES`` times (default 3, range 1 to 9) per
+        document; the score is the median in 16-bit fixed point and the fidelity
+        bounds are the minimum and maximum. Refuses ``SCORER_UNKNOWN`` for a
+        scorer id that is not registered.
+        """
+        from scion_sdk.decide.distilled_upload import TeacherJudgment  # PLC0415
+
+        from data_science_mcp.trainers.eval_hooks import (  # PLC0415
+            SCORERS,
+            distill_samples,
+            teacher_judgment,
+        )
+
+        scorer = SCORERS.get(scorer_id)
+        if scorer is None:
+            raise ValueError(f"{SCORER_UNKNOWN}: {scorer_id}")
+        samples = distill_samples()
+        judgments = []
+        for doc in documents:
+            score, lo, hi = teacher_judgment(
+                scorer,
+                str(doc.get("input", "")),
+                str(doc.get("output", "")),
+                doc.get("context"),
+                samples,
+            )
+            judgments.append(
+                TeacherJudgment(str(doc.get("document_id", "")), score, lo, hi)
+            )
+        uploader = await uploader_factory()
+        batches = await uploader.upload(scorer_id, scorer_revision, judgments)
+        return {
+            "scorer_id": scorer_id,
+            "scorer_revision": scorer_revision,
+            "samples": samples,
+            "uploaded": len(judgments),
+            "batches": batches,
+        }

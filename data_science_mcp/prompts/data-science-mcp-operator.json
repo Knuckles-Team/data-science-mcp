@@ -27,6 +27,7 @@
       "get_pareto_frontier",
       "grade_response",
       "interpretability_reference",
+      "list_training_runs",
       "load_dataset",
       "merge_adapters_ties",
       "predict",
@@ -79,7 +80,8 @@
       "train_ppo",
       "train_reward",
       "train_sft",
-      "train_tokenizer"
+      "train_tokenizer",
+      "upload_teacher_scores"
     ],
     "skills": [
       "data-science-model-training",

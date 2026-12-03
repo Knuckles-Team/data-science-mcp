@@ -48,6 +48,53 @@ def grounded_scorer(
     return "grounded", score, hits == len(needles)
 
 
+#: Named scorers a caller may ask for by id (``upload_teacher_scores``).
+SCORERS: dict[str, Scorer] = {"grounded": grounded_scorer}
+
+#: Teacher samples per document: default 3, clamped to [1, 9].
+DEFAULT_DISTILL_SAMPLES = 3
+MIN_DISTILL_SAMPLES, MAX_DISTILL_SAMPLES = 1, 9
+_Q16_ONE = 65_536
+
+
+def distill_samples(value: Any = None) -> int:
+    """The sample count, from ``value`` or ``DISTILL_SAMPLES`` (default 3, range [1, 9])."""
+    if value is None:
+        from scion_sdk.config import setting  # PLC0415
+
+        value = setting("DISTILL_SAMPLES", DEFAULT_DISTILL_SAMPLES)
+    try:
+        count = int(value)
+    except (TypeError, ValueError):
+        count = DEFAULT_DISTILL_SAMPLES
+    return max(MIN_DISTILL_SAMPLES, min(MAX_DISTILL_SAMPLES, count))
+
+
+def _q16(score: float) -> int:
+    return max(0, min(_Q16_ONE, round(score * _Q16_ONE)))
+
+
+def teacher_judgment(
+    scorer: Scorer,
+    inp: str,
+    out: str,
+    ctx: dict[str, Any] | None,
+    samples: int,
+) -> tuple[int, int, int]:
+    """Score one document ``samples`` times: ``(median, low, high)`` in 16-bit fixed point.
+
+    A deterministic scorer returns equal bounds.
+    """
+    scores = sorted(_q16(scorer(inp, out, ctx)[1]) for _ in range(samples))
+    middle = len(scores) // 2
+    median = (
+        scores[middle]
+        if len(scores) % 2
+        else (scores[middle - 1] + scores[middle]) // 2
+    )
+    return median, scores[0], scores[-1]
+
+
 def evaluate_checkpoint(
     generate_fn: GenerateFn,
     cases: list[dict[str, Any]],

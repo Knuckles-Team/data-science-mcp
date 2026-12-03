@@ -145,6 +145,11 @@ CONTRACTS = (
                 result=("ranked_models",),
             ),
             ToolStep(
+                tool="list_training_runs",
+                params=("dataset_version",),
+                result=("runs",),
+            ),
+            ToolStep(
                 tool="evolve_model_class",
                 params=(
                     "model_class",
@@ -412,6 +417,18 @@ CONTRACTS = (
                 result=(
                     "run_id",
                     "accuracy",
+                ),
+            ),
+            ToolStep(
+                tool="upload_teacher_scores",
+                params=(
+                    "scorer_id",
+                    "scorer_revision",
+                    "documents",
+                ),
+                result=(
+                    "uploaded",
+                    "batches",
                 ),
             ),
             ToolStep(
@@ -1101,6 +1118,7 @@ LINKS = (
         task="evolve-model-class",
         tools=(
             "rank_models",
+            "list_training_runs",
             "evolve_model_class",
             "get_pareto_frontier",
         ),
@@ -1160,6 +1178,7 @@ LINKS = (
             "train_grpo",
             "train_ppo",
             "train_reward",
+            "upload_teacher_scores",
             "compose_reward",
             "merge_adapters_ties",
         ),
