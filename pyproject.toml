@@ -19,8 +19,8 @@ requires-python = ">=3.12,<3.15"
 dependencies = [
     "scion-sdk[mcp]>=0.14.1,<0.15",
     "requests>=2.34.2",
-    "polars>=2.0.0",
-    "numpy>=2.5.4",
+    "polars>=2.2.0",
+    "numpy>=2.5.5",
 ]
 
 [project.optional-dependencies]
@@ -40,15 +40,15 @@ datasets = [
 # AMP). Heavy, GPU-oriented; imported lazily so the package installs/imports
 # without it. On Blackwell (GB10, sm_120) pin CUDA-12.6+/cu12x Blackwell builds.
 training = [
-    "torch>=2.14.1",
-    "transformers>=5.20.1",
-    "peft>=0.21.2",
+    "torch>=2.15.0",
+    "transformers>=5.25.1",
+    "peft>=0.22.0",
     "bitsandbytes>=0.50.2",
-    "accelerate>=1.15.0",
-    "datasets>=5.1.0",
+    "accelerate>=1.16.0",
+    "datasets>=5.2.0",
     # CONCEPT:PHASE2-RECONCILE — capped under 0.23.1 (the modernize-bump floor
     # collided with the fleet's transformers/datasets pins).
-    "tokenizers>=0.23.1",
+    "tokenizers>=0.23.3",
     "httpx>=0.28.1",
     # CONCEPT:KG-2.6 — re-homed TradingLSTM walk-forward trainer
     # (data_science_mcp/training/trading_lstm.py) needs StandardScaler + metrics.
@@ -58,12 +58,12 @@ training = [
 # GPU-HOST installs (need nvcc/CUDA toolchain); NOT CI/CPU-installable. FSDP needs
 # no extra beyond `training` (it ships with accelerate+torch).
 training-scale = [
-    "deepspeed>=0.19.7",
+    "deepspeed>=0.20.2",
     "flash-attn>=2.8.3.post2"]
 
 # Fused Triton kernels (RMSNorm/SwiGLU/fused-CE) for throughput on supported archs.
 training-fast = [
-    "liger-kernel>=0.8.4"]
+    "liger-kernel>=0.8.5"]
 
 # Standardized benchmark scoring alongside the AHE-3.1 reliability suite.
 # LightEval replaces lm-eval: the latter still requires sqlitedict, whose
@@ -96,7 +96,7 @@ all = [
     "scikit-learn>=1.9.1"]
 
 test = [
-    "pytest-xdist>=3.8.0", "pytest>=9.1.1", "pytest-asyncio>=1.4.0", "pytest-cov>=7.1.0"]
+    "pytest-xdist>=3.8.0", "pytest>=9.2.0", "pytest-asyncio>=1.5.0", "pytest-cov>=7.1.0"]
 
 [project.scripts]
 data-science-mcp = "scion_sdk.cli:serve"
@@ -130,7 +130,7 @@ ignore_names = ["request", "config", "connector", "stream"]
 # fastmcp-slim override is part of the B6 pattern: pins the ecosystem's
 # fastmcp fork so this repo resolves standalone against scion-sdk.
 override-dependencies = [
-    "nltk>=3.10.0",
+    "nltk>=3.10.4",
     "fastmcp-slim[client,server]>=4.1.0",
 ]
 
