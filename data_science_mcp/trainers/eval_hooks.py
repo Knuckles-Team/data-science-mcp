@@ -185,7 +185,7 @@ def evaluate_benchmarks(
             Pipeline,
             PipelineParameters,
         )
-    except ImportError:  # pragma: no cover - without the extra
+    except ImportError:  # without the extra
         return {"error": "LightEval not installed — install data-science-mcp[eval]"}
 
     if not tasks or any(
@@ -232,7 +232,7 @@ def evaluate_benchmarks(
             device=device or "cuda",
             trust_remote_code=False,
         )
-        pipeline = Pipeline(  # pragma: no cover - heavyweight evaluator
+        pipeline = Pipeline(  # heavyweight evaluator
             tasks=",".join(task.strip() for task in tasks),
             pipeline_parameters=parameters,
             evaluation_tracker=tracker,

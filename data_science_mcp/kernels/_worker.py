@@ -190,7 +190,7 @@ class CandidateProcess:
         kwargs: dict[str, object] = {}
         if os.name == "posix":
             kwargs.update(start_new_session=True, preexec_fn=_parent_death_signal)
-        elif hasattr(subprocess, "CREATE_NEW_PROCESS_GROUP"):  # pragma: no cover
+        elif hasattr(subprocess, "CREATE_NEW_PROCESS_GROUP"):
             kwargs["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP
         self._proc = subprocess.Popen(
             [sys.executable, "-I", "-B", str(script), str(candidate_path), entrypoint],
@@ -230,7 +230,7 @@ class CandidateProcess:
                 # The session may still contain candidate grandchildren after
                 # its original leader exits, so always target the whole group.
                 os.killpg(self._proc.pid, signal.SIGKILL)
-            elif self._proc.poll() is None:  # pragma: no cover - Windows
+            elif self._proc.poll() is None:  # Windows
                 self._proc.kill()
         except (OSError, ProcessLookupError):
             return

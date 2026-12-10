@@ -13,8 +13,8 @@ import pytest
 
 torch = pytest.importorskip("torch")
 
-from data_science_mcp.trainers import TrainConfig, get_trainer  # noqa: E402
-from data_science_mcp.trainers import objectives as obj  # noqa: E402
+from data_science_mcp.trainers import TrainConfig, get_trainer
+from data_science_mcp.trainers import objectives as obj
 
 _CHARS = list(" abcdefghijklmnopqrstuvwxyz0123456789?.!=+<>/")
 
@@ -162,7 +162,9 @@ def test_ppo_trainer_with_reward_fn_verifier():
 
     tok, policy, value = _ppo_setup()
     data = [{"prompt": "2+2= ", "completion": "<answer>4</answer>"}]
-    trainer = get_trainer("ppo", TrainConfig(lr=0.05, epochs=1, reward_source="verifier"))
+    trainer = get_trainer(
+        "ppo", TrainConfig(lr=0.05, epochs=1, reward_source="verifier")
+    )
     report = trainer.train(
         data,
         model=policy,
@@ -185,7 +187,7 @@ def test_run_rlhf_pipeline_reward_then_ppo():
     # reward model = embed → scalar at last real token (B,)
     reward_model = ToyValue(len(tok))
     _orig = reward_model.forward
-    reward_model.forward = lambda input_ids, attention_mask=None: _orig(  # type: ignore[assignment]
+    reward_model.forward = lambda input_ids, attention_mask=None: _orig(
         input_ids, attention_mask, per_token=False
     )
     report = run_rlhf_pipeline(

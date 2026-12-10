@@ -86,7 +86,7 @@ def write_config(config: dict[str, Any], path: str) -> str:
             with open(path, "w", encoding="utf-8") as f:
                 yaml.safe_dump(config, f, sort_keys=False)
             return path
-        except ImportError:  # pragma: no cover - fall back to JSON content
+        except ImportError:  # fall back to JSON content
             pass
     with open(path, "w", encoding="utf-8") as f:
         json.dump(config, f, indent=2)

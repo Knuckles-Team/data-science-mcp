@@ -7,12 +7,12 @@ import sys
 import types
 
 
-from data_science_mcp.adapter_library import (  # noqa: E402
+from data_science_mcp.adapter_library import (
     AdapterLibrary,
     SpecialistAdapter,
     served_generator,
 )
-from data_science_mcp.inference.openai_compatible import OpenAICompatibleBackend  # noqa: E402
+from data_science_mcp.inference.openai_compatible import OpenAICompatibleBackend
 
 
 def test_adapter_library_grows_with_many_specialists():

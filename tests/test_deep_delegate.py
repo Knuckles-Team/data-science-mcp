@@ -14,7 +14,7 @@ import numpy as np
 import pytest
 
 try:
-    import torch  # noqa: F401
+    import torch
 
     from data_science_mcp.training.deep_delegate import DEEP_ALGOS
 

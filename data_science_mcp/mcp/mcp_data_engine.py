@@ -373,7 +373,7 @@ def _json(fn) -> str:
         return json.dumps(fn())
     except json.JSONDecodeError as e:
         return json.dumps({"error": f"invalid json: {type(e).__name__}"})
-    except Exception:  # pragma: no cover - defensive
+    except Exception:  # defensive
         return json.dumps({"error": "Operation failed"})
 
 

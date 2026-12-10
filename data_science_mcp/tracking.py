@@ -104,7 +104,7 @@ class RunTracker:
                 mlflow.start_run(run_name=self.run_name)
                 if self.params:
                     mlflow.log_params(_flat(self.params))
-            except Exception as e:  # pragma: no cover - external service
+            except Exception as e:  # external service
                 logger.warning("Operation failed: error_type=%s", type(e).__name__)
                 self._mlflow = None
         elif self.backend == "wandb":
@@ -113,7 +113,7 @@ class RunTracker:
 
                 self._wandb = wandb
                 wandb.init(name=self.run_name, config=_flat(self.params))
-            except Exception as e:  # pragma: no cover - external service
+            except Exception as e:  # external service
                 logger.warning("Operation failed: error_type=%s", type(e).__name__)
                 self._wandb = None
         return self
@@ -121,7 +121,7 @@ class RunTracker:
     def log_params(self, params: dict[str, Any]) -> None:
         self.params.update(params)
         if self._mlflow is not None:
-            try:  # pragma: no cover - external service
+            try:  # external service
                 self._mlflow.log_params(_flat(params))
             except Exception:
                 pass
@@ -133,14 +133,14 @@ class RunTracker:
         rec = {"step": step, **{k: _num(v) for k, v in metrics.items()}}
         self.records.append(rec)
         if self._mlflow is not None:
-            try:  # pragma: no cover - external service
+            try:  # external service
                 self._mlflow.log_metrics(
                     {k: _num(v) for k, v in metrics.items()}, step=step
                 )
             except Exception:
                 pass
         if self._wandb is not None:
-            try:  # pragma: no cover - external service
+            try:  # external service
                 self._wandb.log({k: _num(v) for k, v in metrics.items()}, step=step)
             except Exception:
                 pass
@@ -149,7 +149,7 @@ class RunTracker:
         """Close the run, mirror to the KG, and return the provenance payload."""
         self.summary = dict(summary or {})
         if self._mlflow is not None:
-            try:  # pragma: no cover - external service
+            try:  # external service
                 if self.summary:
                     self._mlflow.log_metrics(
                         {k: _num(v) for k, v in self.summary.items() if _is_num(v)}
@@ -158,7 +158,7 @@ class RunTracker:
             except Exception:
                 pass
         if self._wandb is not None:
-            try:  # pragma: no cover - external service
+            try:  # external service
                 self._wandb.finish()
             except Exception:
                 pass

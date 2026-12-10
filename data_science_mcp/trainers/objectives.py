@@ -39,7 +39,7 @@ def _torch():
         import torch
 
         return torch
-    except ImportError as e:  # pragma: no cover - exercised only without the extra
+    except ImportError as e:  # exercised only without the extra
         raise RuntimeError(
             "torch is required for training objectives; install "
             "`data-science-mcp[training]`"

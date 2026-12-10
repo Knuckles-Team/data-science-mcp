@@ -95,7 +95,7 @@ def _normalize_number(s: str | None) -> str | None:
     try:  # canonicalise "42.0" == "42"
         f = float(val)
         return str(int(f)) if f.is_integer() else str(f)
-    except ValueError:  # pragma: no cover - defensive
+    except ValueError:  # defensive
         return val
 
 

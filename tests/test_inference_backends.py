@@ -24,8 +24,8 @@ from data_science_mcp.inference import (
 # Import the consumers at module load (before any fake-httpx fixture is active)
 # so their heavy import chains resolve against the real environment, not the
 # stubbed ``httpx`` a test installs.
-from data_science_mcp.rollout_buffer import RolloutBuffer  # noqa: E402
-from data_science_mcp.training_pipeline import (  # noqa: E402
+from data_science_mcp.rollout_buffer import RolloutBuffer
+from data_science_mcp.training_pipeline import (
     _resolve_eval_generate_fn,
 )
 

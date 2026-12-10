@@ -11,6 +11,7 @@ These build directly on the deterministic corpora produced by the
 ``build_training_dataset`` tool (:mod:`data_science_mcp.mcp.mcp_training_data`).
 """
 
+import importlib
 import json
 from typing import Any
 
@@ -19,8 +20,7 @@ from fastmcp import FastMCP
 
 def _has_torch() -> bool:
     try:
-        import torch  # noqa: F401
-
+        importlib.import_module("torch")
         return True
     except ImportError:
         return False
@@ -207,7 +207,7 @@ def register_trainer_tools(mcp: FastMCP) -> None:
             )
         except json.JSONDecodeError as e:
             return json.dumps({"error": f"invalid json: {type(e).__name__}"})
-        except Exception:  # pragma: no cover - defensive
+        except Exception:  # defensive
             return json.dumps({"error": "Operation failed"})
 
     @mcp.tool(tags={"model-training"})
@@ -287,7 +287,7 @@ def register_trainer_tools(mcp: FastMCP) -> None:
             )
         except json.JSONDecodeError as e:
             return json.dumps({"error": f"invalid json: {type(e).__name__}"})
-        except Exception:  # pragma: no cover - defensive
+        except Exception:  # defensive
             return json.dumps({"error": "Operation failed"})
 
 
@@ -373,7 +373,7 @@ def _dispatch(kind: str, dataset_json: str, options_json: str, runner) -> str:
         return json.dumps(runner(kind, dataset, options))
     except json.JSONDecodeError as e:
         return json.dumps({"error": f"invalid json: {type(e).__name__}"})
-    except Exception:  # pragma: no cover - defensive
+    except Exception:  # defensive
         return json.dumps({"error": "Operation failed"})
 
 

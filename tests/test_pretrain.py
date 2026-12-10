@@ -16,17 +16,17 @@ import pytest
 
 torch = pytest.importorskip("torch")
 
-from data_science_mcp.tokenizer_trainer import (  # noqa: E402
+from data_science_mcp.tokenizer_trainer import (
     TokenizerSpec,
     plan_tokenizer,
 )
-from data_science_mcp.trainers import (  # noqa: E402
+from data_science_mcp.trainers import (
     PretrainSpec,
     PretrainTrainer,
     TrainConfig,
     get_trainer,
 )
-from test_trainers import _toy  # noqa: E402
+from test_trainers import _toy
 
 
 # --------------------------------------------------------------------------- #

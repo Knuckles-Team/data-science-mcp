@@ -47,7 +47,7 @@ class LoraSpec:
         """Build a ``peft.LoraConfig`` (lazy import)."""
         try:
             from peft import LoraConfig
-        except ImportError as e:  # pragma: no cover - without the extra
+        except ImportError as e:  # without the extra
             raise RuntimeError(
                 "peft is required to attach LoRA adapters; install "
                 "`data-science-mcp[training]`"
@@ -68,7 +68,7 @@ class LoraSpec:
         try:
             import torch
             from transformers import BitsAndBytesConfig
-        except ImportError as e:  # pragma: no cover - without the extra
+        except ImportError as e:  # without the extra
             raise RuntimeError(
                 "transformers + bitsandbytes are required for QLoRA; install "
                 "`data-science-mcp[training]`"
@@ -102,7 +102,7 @@ class PeftManager:
         """Load the HF causal-LM base (4-bit if the spec requests QLoRA)."""
         try:
             from transformers import AutoModelForCausalLM
-        except ImportError as e:  # pragma: no cover - without the extra
+        except ImportError as e:  # without the extra
             raise RuntimeError(
                 "transformers is required to load a base model; install "
                 "`data-science-mcp[training]`"
@@ -133,7 +133,7 @@ class PeftManager:
                 get_peft_model,
                 prepare_model_for_kbit_training,
             )
-        except ImportError as e:  # pragma: no cover - without the extra
+        except ImportError as e:  # without the extra
             raise RuntimeError(
                 "peft is required to attach LoRA adapters; install "
                 "`data-science-mcp[training]`"

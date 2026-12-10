@@ -96,7 +96,7 @@ def attach_scalar_head(
     pm = PeftManager(base_model, lora, revision=revision)
     backbone = pm.attach() if lora is not None else pm.load_base()
     hidden = getattr(getattr(backbone, "config", None), "hidden_size", None)
-    if hidden is None:  # pragma: no cover - defensive (all HF configs carry it)
+    if hidden is None:  # defensive (all HF configs carry it)
         raise RuntimeError(
             "backbone config has no hidden_size; cannot size the scalar head"
         )
