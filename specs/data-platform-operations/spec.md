@@ -1,5 +1,7 @@
 # CONN-DATA-SCIENCE-MCP-DATA-PLATFORM-OPERATIONS — Operations the data-platform vocabulary needs
 
+Part: conn.data.data-science-mcp — data-science-mcp
+
 Owner: data-science-mcp. Cross-repo IDs: `MEDULLA-DATAPLAT-VOCAB-R009`.
 
 ## Purpose and user stories

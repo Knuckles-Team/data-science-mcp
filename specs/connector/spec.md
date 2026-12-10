@@ -1,5 +1,7 @@
 # CONN-DATA-SCIENCE-MCP — Engine compute connection
 
+Part: conn.data.data-science-mcp — data-science-mcp
+
 Owner: data-science-mcp. Cross-repo IDs: none.
 
 ## Purpose and user stories
