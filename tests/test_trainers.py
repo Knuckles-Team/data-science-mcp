@@ -13,13 +13,13 @@ import pytest
 
 torch = pytest.importorskip("torch")  # the trainers need the [training] extra
 
-from data_science_mcp import training_data as td  # noqa: E402
-from data_science_mcp.peft_manager import LoraSpec, ties_merge  # noqa: E402
-from data_science_mcp.rollout_buffer import RolloutBuffer  # noqa: E402
-from data_science_mcp.tokenizer_registry import TokenizerRegistry  # noqa: E402
-from data_science_mcp.trainers import TrainConfig, get_trainer  # noqa: E402
-from data_science_mcp.trainers import objectives as obj  # noqa: E402
-from data_science_mcp.trainers.eval_hooks import evaluate_checkpoint  # noqa: E402
+from data_science_mcp import training_data as td
+from data_science_mcp.peft_manager import LoraSpec, ties_merge
+from data_science_mcp.rollout_buffer import RolloutBuffer
+from data_science_mcp.tokenizer_registry import TokenizerRegistry
+from data_science_mcp.trainers import TrainConfig, get_trainer
+from data_science_mcp.trainers import objectives as obj
+from data_science_mcp.trainers.eval_hooks import evaluate_checkpoint
 
 # --------------------------------------------------------------------------- #
 # Toy tokenizer + model (DI for CPU smoke; no transformers / GPU)             #

@@ -16,12 +16,12 @@ import pytest
 
 torch = pytest.importorskip("torch")
 
-from data_science_mcp import training_data as td  # noqa: E402
-from data_science_mcp.tracking import RunTracker  # noqa: E402
-from data_science_mcp.trainers import TrainConfig, get_trainer  # noqa: E402
-from data_science_mcp.trainers import loop as trainer_loop  # noqa: E402
-from data_science_mcp.trainers.loop import run_loop  # noqa: E402
-from test_trainers import _toy  # noqa: E402  (reuse the toy model/tokenizer)
+from data_science_mcp import training_data as td
+from data_science_mcp.tracking import RunTracker
+from data_science_mcp.trainers import TrainConfig, get_trainer
+from data_science_mcp.trainers import loop as trainer_loop
+from data_science_mcp.trainers.loop import run_loop
+from test_trainers import _toy  # (reuse the toy model/tokenizer)
 
 
 # --------------------------------------------------------------------------- #

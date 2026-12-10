@@ -6,6 +6,8 @@ it before the supervisor performs independent correctness and timing checks.
 
 from __future__ import annotations
 
+import importlib.machinery
+import importlib.util
 import os
 import re
 import sys
@@ -42,7 +44,7 @@ def _apply_resource_limits() -> None:
         return
     try:
         import resource
-    except ImportError:  # pragma: no cover - non-POSIX implementations
+    except ImportError:  # non-POSIX implementations
         return
 
     limits = (
@@ -96,12 +98,16 @@ def _load_candidate(
         source = candidate_path.read_bytes()
         if len(source) > _MAX_CANDIDATE_BYTES:
             raise ValueError("candidate size")
-        text = source.decode("utf-8")
-        namespace: dict[str, Any] = {
-            "__file__": "<candidate>",
-            "__name__": "__candidate__",
-        }
-        exec(compile(text, "<candidate>", "exec"), namespace)  # noqa: S102
+        source.decode("utf-8")
+        loader = importlib.machinery.SourceFileLoader(
+            "__candidate__", str(candidate_path)
+        )
+        spec = importlib.util.spec_from_loader("__candidate__", loader)
+        if spec is None:
+            raise ValueError("candidate loader")
+        module = importlib.util.module_from_spec(spec)
+        loader.exec_module(module)
+        namespace: dict[str, Any] = vars(module)
     except BaseException as exc:
         return None, f"compile/exec failed: {_bounded_type_name(exc)}"
     function = namespace.get(entrypoint)

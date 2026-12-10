@@ -11,11 +11,11 @@ import pytest
 
 torch = pytest.importorskip("torch")
 
-from data_science_mcp.training_pipeline import (  # noqa: E402
+from data_science_mcp.training_pipeline import (
     DeploymentTarget,
     run_sft_pipeline,
 )
-from data_science_mcp.trainers import TrainConfig  # noqa: E402
+from data_science_mcp.trainers import TrainConfig
 
 _CHARS = list(" abcdefghijklmnopqrstuvwxyz0123456789?.!")
 

@@ -246,7 +246,7 @@ def run_sft_pipeline(
         try:
             model.save_pretrained(config.output_dir)
             report["checkpoint"] = {"path": config.output_dir, "saved": True, "id": cid}
-        except Exception:  # pragma: no cover - defensive
+        except Exception:  # defensive
             report["checkpoint"] = {"error": "Operation failed", "id": cid}
 
     # 6) Deploy seam — register + bind a role (goes live with no hot-path edit),

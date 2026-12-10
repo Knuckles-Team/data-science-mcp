@@ -38,14 +38,14 @@ def _grad_scaler(enabled: bool) -> Any:
     torch = _torch()
     try:  # torch>=2.4 unified API
         return torch.amp.GradScaler("cuda", enabled=enabled)
-    except (AttributeError, TypeError):  # pragma: no cover - older torch
+    except (AttributeError, TypeError):  # older torch
         return torch.cuda.amp.GradScaler(enabled=enabled)
 
 
 def _cur_lr(optimizer: Any) -> float:
     try:
         return float(optimizer.param_groups[0]["lr"])
-    except (IndexError, KeyError, TypeError):  # pragma: no cover - defensive
+    except (IndexError, KeyError, TypeError):  # defensive
         return 0.0
 
 
@@ -66,7 +66,7 @@ def build_scheduler(optimizer: Any, config: Any, num_training_steps: int) -> Any
         return None
     try:
         from transformers import get_scheduler
-    except ImportError:  # pragma: no cover - without the extra
+    except ImportError:  # without the extra
         return None
     return get_scheduler(
         name if name not in ("", "constant") else "constant",
@@ -94,7 +94,7 @@ def _save_checkpoint(
     os.makedirs(ckpt, exist_ok=True)
     torch.save(model.state_dict(), os.path.join(ckpt, "model_state.pt"))
     if hasattr(model, "save_pretrained"):
-        try:  # pragma: no cover - HF models only
+        try:  # HF models only
             model.save_pretrained(ckpt)
         except Exception:
             pass
@@ -113,7 +113,7 @@ def _enforce_limit(checkpoints: list[str], limit: int) -> None:
 
     if limit and len(checkpoints) > limit:
         for stale in checkpoints[:-limit]:
-            try:  # pragma: no cover - filesystem
+            try:  # filesystem
                 shutil.rmtree(stale, ignore_errors=True)
             except Exception:
                 pass
@@ -136,7 +136,7 @@ def maybe_resume(model: Any, optimizer: Any, scheduler: Any, config: Any) -> int
             model.load_state_dict(
                 torch.load(msf, map_location="cpu", weights_only=True)
             )
-        except Exception:  # pragma: no cover - shape drift
+        except Exception:  # shape drift
             pass
     osf = os.path.join(path, "optimizer.pt")
     if optimizer is not None and os.path.isfile(osf):
@@ -144,7 +144,7 @@ def maybe_resume(model: Any, optimizer: Any, scheduler: Any, config: Any) -> int
             optimizer.load_state_dict(
                 torch.load(osf, map_location="cpu", weights_only=True)
             )
-        except Exception:  # pragma: no cover
+        except Exception:
             pass
     ssf = os.path.join(path, "scheduler.pt")
     if scheduler is not None and os.path.isfile(ssf):
@@ -152,14 +152,14 @@ def maybe_resume(model: Any, optimizer: Any, scheduler: Any, config: Any) -> int
             scheduler.load_state_dict(
                 torch.load(ssf, map_location="cpu", weights_only=True)
             )
-        except Exception:  # pragma: no cover
+        except Exception:
             pass
     tsf = os.path.join(path, "training_state.json")
     if os.path.isfile(tsf):
         try:
             with open(tsf, encoding="utf-8") as f:
                 return int(json.load(f).get("step", 0))
-        except Exception:  # pragma: no cover
+        except Exception:
             return 0
     return 0
 

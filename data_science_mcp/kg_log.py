@@ -30,7 +30,7 @@ def _entity_id(payload: dict[str, Any]) -> str:
 
 def log_provenance(payload: dict[str, Any]) -> bool:
     """Push one provenance payload; returns whether it was committed."""
-    try:  # pragma: no cover - requires a live engine
+    try:  # requires a live engine
         from scion_sdk.ingest import (
             ChangeSet,
             Entity,
@@ -48,6 +48,6 @@ def log_provenance(payload: dict[str, Any]) -> bool:
             ChangeSet(entities=(entity,)),
         )
         return True
-    except Exception as e:  # pragma: no cover - best-effort
+    except Exception as e:  # best-effort
         logger.debug("Operation failed: error_type=%s", type(e).__name__)
         return False

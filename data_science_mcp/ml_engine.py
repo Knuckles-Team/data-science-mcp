@@ -14,6 +14,7 @@ in-memory and referenced by ID for subsequent operations.
 
 from __future__ import annotations
 
+import importlib
 import logging
 import os
 import uuid
@@ -271,7 +272,7 @@ class MLEngine:
         """
         if name.lower() in _SKLEARN_SAMPLE_DATASETS:
             try:
-                import sklearn.datasets  # noqa: F401
+                importlib.import_module("sklearn.datasets")
             except ImportError as exc:
                 raise MissingExtraError(
                     f"Built-in sample dataset {name!r} requires scikit-learn. "

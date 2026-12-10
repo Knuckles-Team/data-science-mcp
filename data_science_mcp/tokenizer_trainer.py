@@ -93,7 +93,7 @@ def train_tokenizer(
         )
         from tokenizers.models import BPE
         from transformers import PreTrainedTokenizerFast
-    except ImportError as e:  # pragma: no cover - without the extra
+    except ImportError as e:  # without the extra
         raise RuntimeError(
             "training a tokenizer needs `tokenizers` + `transformers`; install "
             "`data-science-mcp[training]`"

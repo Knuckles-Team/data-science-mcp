@@ -13,9 +13,9 @@ import pytest
 
 torch = pytest.importorskip("torch")
 
-from data_science_mcp import training_data as td  # noqa: E402
-from data_science_mcp.trainers import TrainConfig, get_trainer  # noqa: E402
-from data_science_mcp.trainers import objectives as obj  # noqa: E402
+from data_science_mcp import training_data as td
+from data_science_mcp.trainers import TrainConfig, get_trainer
+from data_science_mcp.trainers import objectives as obj
 
 _CHARS = list(" abcdefghijklmnopqrstuvwxyz0123456789?.!")
 
@@ -92,7 +92,9 @@ def test_reward_trainer_smoke_learns_preference():
             {"prompt": "p ", "chosen": "another good response here", "rejected": "x"},
         ]
     )
-    trainer = get_trainer("reward", TrainConfig(lr=0.1, epochs=25, batch_size=2, seed=0))
+    trainer = get_trainer(
+        "reward", TrainConfig(lr=0.1, epochs=25, batch_size=2, seed=0)
+    )
     report = trainer.train(data, model=model, tokenizer=tok)
     assert report["trainer"] == "reward"
     assert report["steps"] > 0

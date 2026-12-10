@@ -13,12 +13,12 @@ import sys
 # parsing the pytest CLI.
 sys.argv = ["mcp_server.py"]
 
-import json  # noqa: E402
+import json
 
-import pytest  # noqa: E402
+import pytest
 
-from data_science_mcp.ml_engine import MLEngine, _UNPROBED  # noqa: E402
-from scion_sdk.connector import build_server  # noqa: E402
+from data_science_mcp.ml_engine import MLEngine, _UNPROBED
+from scion_sdk.connector import build_server
 
 QUANT_TOOLS = {
     "quant_market_making",
@@ -41,11 +41,7 @@ def _skip_if_unknown_variant(res: dict) -> None:
     not a code defect, so mirror the no-socket skip rather than hard-fail.
     """
     err = str(res.get("error", "")).lower()
-    if (
-        "unknown variant" in err
-        or "unknown method" in err
-        or "has no attribute" in err
-    ):
+    if "unknown variant" in err or "unknown method" in err or "has no attribute" in err:
         pytest.skip(f"engine/client lacks kernel (version behind): {res['error']}")
 
 
@@ -117,7 +113,9 @@ async def test_quant_market_making(require_engine):
     )
     assert "error" not in res_logit and "withdraw" in res_logit
 
-    res_gm = await mm["quant_market_making_glosten_milgrom_spread"].fn(alpha=0.2, p=0.5, ctx=None)
+    res_gm = await mm["quant_market_making_glosten_milgrom_spread"].fn(
+        alpha=0.2, p=0.5, ctx=None
+    )
     assert "spread" in res_gm and isinstance(res_gm["spread"], (int, float))
 
     res_pnl = await mm["quant_market_making_expected_pnl_rate"].fn(

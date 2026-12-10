@@ -43,7 +43,7 @@ def build_accelerator(config: Any) -> Any:
     distributed = (getattr(config, "distributed", "none") or "none").lower()
     try:
         from accelerate import Accelerator
-    except ImportError as e:  # pragma: no cover - without the extra
+    except ImportError as e:  # without the extra
         raise RuntimeError(
             "accelerate is required for distributed training; install "
             "`data-science-mcp[training]`"
@@ -58,7 +58,7 @@ def build_accelerator(config: Any) -> Any:
     if distributed == "fsdp":
         try:
             from accelerate import FullyShardedDataParallelPlugin
-        except ImportError as e:  # pragma: no cover
+        except ImportError as e:
             raise RuntimeError("accelerate too old for FSDP plugin") from e
         kwargs["fsdp_plugin"] = FullyShardedDataParallelPlugin(
             sharding_strategy="FULL_SHARD",
@@ -67,7 +67,7 @@ def build_accelerator(config: Any) -> Any:
     elif distributed == "deepspeed":
         try:
             from accelerate.utils import DeepSpeedPlugin
-        except ImportError as e:  # pragma: no cover - needs deepspeed
+        except ImportError as e:  # needs deepspeed
             raise RuntimeError(
                 "deepspeed is required for ZeRO; install "
                 "`data-science-mcp[training-scale]`"
@@ -79,7 +79,7 @@ def build_accelerator(config: Any) -> Any:
             else "none",
             gradient_accumulation_steps=max(1, getattr(config, "grad_accum", 1)),
         )
-    else:  # pragma: no cover - guarded by wants_accelerate upstream
+    else:  # guarded by wants_accelerate upstream
         raise ValueError(f"unknown distributed backend: {distributed!r}")
 
     return Accelerator(**kwargs)

@@ -45,7 +45,7 @@ class PretrainSpec:
         """Build an HF ``AutoConfig`` for the architecture (lazy import)."""
         try:
             from transformers import AutoConfig
-        except ImportError as e:  # pragma: no cover - without the extra
+        except ImportError as e:  # without the extra
             raise RuntimeError(
                 "transformers is required to build a model config; install "
                 "`data-science-mcp[training]`"
@@ -66,7 +66,7 @@ class PretrainSpec:
         """Instantiate a **random-init** causal LM from the config (lazy import)."""
         try:
             from transformers import AutoModelForCausalLM
-        except ImportError as e:  # pragma: no cover - without the extra
+        except ImportError as e:  # without the extra
             raise RuntimeError(
                 "transformers is required to build a model; install "
                 "`data-science-mcp[training]`"

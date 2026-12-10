@@ -61,7 +61,7 @@ def register_training_data_tools(mcp: FastMCP) -> None:
             return json.dumps({"kind": kind, "count": len(result), "records": result})
         except json.JSONDecodeError as e:
             return json.dumps({"error": f"invalid json: {type(e).__name__}"})
-        except Exception:  # pragma: no cover - defensive
+        except Exception:  # defensive
             return json.dumps({"error": "Operation failed"})
 
     @mcp.tool(tags={"model-training"})
@@ -88,5 +88,5 @@ def register_training_data_tools(mcp: FastMCP) -> None:
             )
         except json.JSONDecodeError as e:
             return json.dumps({"error": f"invalid json: {type(e).__name__}"})
-        except Exception:  # pragma: no cover - defensive
+        except Exception:  # defensive
             return json.dumps({"error": "Operation failed"})

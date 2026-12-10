@@ -34,6 +34,8 @@ import logging
 import os
 import re
 from collections.abc import Callable, Iterable, Iterator
+from contextlib import contextmanager
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -74,34 +76,40 @@ def stream_corpus(
     raise ValueError(f"unsupported corpus spec: {type(spec).__name__}")
 
 
-def _open_text(path: str) -> Any:
+@contextmanager
+def _open_text(path: str) -> Iterator[Any]:
     """Open a corpus file for line iteration, transparently zstd-decompressing.
 
     Pile-style shards ship as ``.jsonl.zst``; this streams them through the
     ``zstandard`` decompressor (an optional dep, imported lazily) so the large
     pretraining corpora the from-scratch path consumes work without a manual
-    decompress step.
+    decompress step. The file is closed when the context exits.
     """
     if path.endswith(".zst"):
         try:
             import io
 
             import zstandard
-        except ImportError as e:  # pragma: no cover - without the extra
+        except ImportError as e:  # without the extra
             raise RuntimeError(
                 "zstandard is required to stream .zst corpora; install "
                 "`data-science-mcp[training]`"
             ) from e
-        fh = open(path, "rb")  # noqa: SIM115 - wrapped reader closes it
-        reader = zstandard.ZstdDecompressor().stream_reader(fh)
-        return io.TextIOWrapper(reader, encoding="utf-8")
-    return open(path, encoding="utf-8")
+        with (
+            Path(path).open("rb") as fh,
+            zstandard.ZstdDecompressor().stream_reader(fh) as reader,
+            io.TextIOWrapper(reader, encoding="utf-8") as text,
+        ):
+            yield text
+        return
+    with Path(path).open(encoding="utf-8") as text:
+        yield text
 
 
 def _stream_hf(spec: dict[str, Any], default_split: str) -> Iterator[dict[str, Any]]:
     try:
         from datasets import load_dataset
-    except ImportError as e:  # pragma: no cover - without the extra
+    except ImportError as e:  # without the extra
         raise RuntimeError(
             "huggingface `datasets` is required for hf corpus specs; install "
             "`data-science-mcp[training]`"
@@ -168,7 +176,7 @@ def _near_pairs_engine(
     fresh connection (background thread + event loop + socket) per call — the old
     ``SyncMedullaClient.connect()`` here leaked one of each on every dedup.
     """
-    try:  # pragma: no cover - requires a live engine + matching client
+    try:  # requires a live engine + matching client
         from .ml_engine import MLEngine
 
         client = MLEngine._rust_client()
@@ -191,7 +199,7 @@ def _near_pairs_engine(
             if a in idx and b in idx:
                 out.append((idx[a], idx[b], float(p.get("similarity", threshold))))
         return out
-    except Exception as e:  # pragma: no cover - best-effort
+    except Exception as e:  # best-effort
         logger.debug("Operation failed: error_type=%s", type(e).__name__)
         return None
 
@@ -412,7 +420,7 @@ def prepare_pretrain_data(
         if is_h5:
             try:
                 import h5py
-            except ImportError as e:  # pragma: no cover - without the extra
+            except ImportError as e:  # without the extra
                 raise RuntimeError(
                     "h5py is required for HDF5 token output; install "
                     "`data-science-mcp[training]` or use a .npy out_path"

@@ -31,7 +31,7 @@ def _torch():
         import torch
 
         return torch
-    except ImportError as e:  # pragma: no cover - without the extra
+    except ImportError as e:  # without the extra
         raise RuntimeError(
             "torch is required to train; install `data-science-mcp[training]`"
         ) from e
@@ -146,7 +146,7 @@ class TrainerBase(ABC):
             return model, tokenizer
         try:
             from transformers import AutoTokenizer
-        except ImportError as e:  # pragma: no cover - without the extra
+        except ImportError as e:  # without the extra
             raise RuntimeError(
                 "transformers is required to load a tokenizer; install "
                 "`data-science-mcp[training]`"

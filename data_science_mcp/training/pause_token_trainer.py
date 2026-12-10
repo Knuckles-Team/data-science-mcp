@@ -55,9 +55,9 @@ try:  # torch is an optional, heavy dependency -- guard like the embedding utils
     from torch import nn
 
     _TORCH_AVAILABLE = True
-except ImportError:  # pragma: no cover - exercised only in torch-free installs
-    torch = None  # type: ignore[assignment]
-    nn = None  # type: ignore[assignment]
+except ImportError:  # exercised only in torch-free installs
+    torch = None
+    nn = None
     _TORCH_AVAILABLE = False
 
 __all__ = ["PauseTokenRecommender", "TrainResult", "is_available"]
@@ -138,7 +138,7 @@ class PauseTokenRecommender:
             ValueError: On non-positive ``n_items`` / ``dim`` or negative
                 ``n_pause_tokens``.
         """
-        if not _TORCH_AVAILABLE:  # pragma: no cover - torch-free installs only
+        if not _TORCH_AVAILABLE:  # torch-free installs only
             raise RuntimeError(
                 "torch is required for PauseTokenRecommender; check is_available()"
             )

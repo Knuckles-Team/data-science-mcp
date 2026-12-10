@@ -22,7 +22,7 @@ import pytest
 
 pytest.importorskip("torch")
 
-from data_science_mcp.training.pause_token_trainer import (  # noqa: E402
+from data_science_mcp.training.pause_token_trainer import (
     PauseTokenRecommender,
     TrainResult,
     is_available,

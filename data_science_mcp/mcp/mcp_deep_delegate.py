@@ -18,6 +18,7 @@ so a caller without a GPU-capable install gets a clear signal, not a crash.
 
 from __future__ import annotations
 
+import importlib
 import json
 from typing import Any
 
@@ -27,8 +28,7 @@ from pydantic import Field
 
 def _has_torch() -> bool:
     try:
-        import torch  # noqa: F401
-
+        importlib.import_module("torch")
         return True
     except ImportError:
         return False

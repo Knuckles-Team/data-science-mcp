@@ -262,7 +262,7 @@ class KernelVerifier:
         try:
             if os.name == "posix":
                 os.killpg(proc.pid, signal.SIGKILL)
-            else:  # pragma: no cover - exercised on Windows
+            else:  # exercised on Windows
                 proc.kill()
         except (OSError, ProcessLookupError):
             pass

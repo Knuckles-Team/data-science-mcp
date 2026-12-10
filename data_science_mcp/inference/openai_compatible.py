@@ -90,7 +90,7 @@ class OpenAICompatibleBackend(InferenceBackend):
         """
         try:
             import httpx
-        except ImportError as e:  # pragma: no cover - without the extra
+        except ImportError as e:  # without the extra
             raise RuntimeError(
                 "httpx is required for served-model inference; install "
                 "`data-science-mcp[training]`"

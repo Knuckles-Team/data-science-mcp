@@ -11,7 +11,7 @@ from __future__ import annotations
 import sys
 
 
-from data_science_mcp.kernels import KernelVerifier, get_kernel_task  # noqa: E402
+from data_science_mcp.kernels import KernelVerifier, get_kernel_task
 
 # A correct, vectorized fused-softmax candidate.
 _CORRECT = """
