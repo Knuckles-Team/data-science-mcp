@@ -19,7 +19,7 @@ requires-python = ">=3.12,<3.15"
 dependencies = [
     "scion-sdk[mcp]>=0.16.0,<0.17",
     "requests>=2.34.2",
-    "polars>=2.2.0",
+    "polars[rtcompat]>=2.2.0",
     "numpy>=2.5.5",
 ]
 
