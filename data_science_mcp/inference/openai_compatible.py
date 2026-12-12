@@ -13,10 +13,26 @@ Concept: inference-backend
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 from scion_sdk.tls.profile import ResolvedTLSProfile
 from scion_sdk.tls.resolve import resolve_tls_profile
+
+# Patterns to mask sensitive values in log output
+_SECRET_PATTERNS = [
+    re.compile(r"(Bearer\s+)\S+", re.IGNORECASE),
+    re.compile(r"(api_key[=:\s])\S+", re.IGNORECASE),
+]
+
+
+def _sanitize_secrets(text: str) -> str:
+    """Replace sensitive values with '<REDACTED>' in log/output."""
+    if not isinstance(text, str):
+        return text
+    for pattern in _SECRET_PATTERNS:
+        text = pattern.sub(r"\1<REDACTED>", text)
+    return text
 
 from data_science_mcp.inference.base import InferenceBackend
 
@@ -92,8 +108,10 @@ class OpenAICompatibleBackend(InferenceBackend):
             import httpx
         except ImportError as e:  # without the extra
             raise RuntimeError(
-                "httpx is required for served-model inference; install "
-                "`data-science-mcp[training]`"
+                _sanitize_secrets(
+                    "httpx is required for served-model inference; install "
+                    "`data-science-mcp[training]`"
+                )
             ) from e
 
         served_model = adapter or self.default_adapter or self.model

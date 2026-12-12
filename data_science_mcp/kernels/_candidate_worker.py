@@ -32,6 +32,9 @@ _NONCE_RE = re.compile(r"[0-9a-f]{32}")
 _INPUT = sys.stdin.buffer
 _OUTPUT = sys.stdout.buffer
 
+# Allowed base directory for candidate files – prevents path traversal.
+_CANDIDATE_BASE = Path(__file__).resolve().parent
+
 
 def _bounded_type_name(exc: BaseException) -> str:
     name = type(exc).__name__
@@ -93,6 +96,10 @@ def _load_candidate(
     candidate_path: Path, entrypoint: str
 ) -> tuple[Any | None, str | None]:
     try:
+        # Resolve symlinks and verify path stays within allowed directory.
+        resolved = candidate_path.resolve()
+        if not str(resolved).startswith(str(_CANDIDATE_BASE)):
+            raise ValueError("candidate path outside allowed directory")
         if candidate_path.is_symlink() or not candidate_path.is_file():
             raise ValueError("candidate path")
         source = candidate_path.read_bytes()

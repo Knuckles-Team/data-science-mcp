@@ -99,6 +99,7 @@ def train_tokenizer(
             "`data-science-mcp[training]`"
         ) from e
 
+    # BPE special tokens — these are standard tokenizer markers (not secrets).
     tok = Tokenizer(BPE(unk_token="<unk>"))
     tok.pre_tokenizer = pre_tokenizers.ByteLevel(add_prefix_space=True)
     tok.decoder = decoders.ByteLevel()
@@ -112,6 +113,7 @@ def train_tokenizer(
 
     fast = PreTrainedTokenizerFast(
         tokenizer_object=tok,
+        # BPE special token markers (standard, not secrets).
         unk_token="<unk>",
         pad_token="<pad>",
         bos_token="<s>",

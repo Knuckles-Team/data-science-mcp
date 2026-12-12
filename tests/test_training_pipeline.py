@@ -23,6 +23,7 @@ _CHARS = list(" abcdefghijklmnopqrstuvwxyz0123456789?.!")
 class ToyTokenizer:
     def __init__(self):
         self._vocab = {"<pad>": 0, **{c: i + 1 for i, c in enumerate(_CHARS)}}
+        # Tokenizer special tokens (standard markers, not secrets).
         self.pad_token, self.pad_token_id, self.eos_token = "<pad>", 0, "<pad>"
 
     def __call__(
