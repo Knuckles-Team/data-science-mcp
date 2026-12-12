@@ -35,9 +35,6 @@ from data_science_mcp.kernels._protocol import (
     verify_signed_message,
 )
 
-# Allowed base directory for candidate files – prevents path traversal.
-_CANDIDATE_BASE = Path(__file__).resolve().parent
-
 _BOOTSTRAP_LIMIT_BYTES = 1024
 _MAX_CANDIDATE_OUTPUT_BYTES = 16 * 1024 * 1024
 _MAX_CANDIDATE_STDERR_BYTES = 256 * 1024
@@ -443,12 +440,7 @@ def main() -> int:
 
     candidate: CandidateProcess | None = None
     try:
-        # Validate path is within allowed directory (prevents path traversal).
-        raw_path = Path(sys.argv[1]).resolve()
-        if not str(raw_path).startswith(str(_CANDIDATE_BASE)):
-            print("candidate path outside allowed directory", file=sys.stderr)
-            return 1
-        candidate = CandidateProcess(raw_path, sys.argv[2], cwd=os.getcwd())
+        candidate = CandidateProcess(Path(sys.argv[1]), sys.argv[2], cwd=os.getcwd())
         try:
             candidate.wait_ready(timeout_s)
         except CandidateFailure as exc:
