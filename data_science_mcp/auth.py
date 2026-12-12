@@ -13,8 +13,8 @@ engine singleton for in-process callers.
 optional upstream REST integration (``DATA_SCIENCE_MCP_URL`` /
 ``DATA_SCIENCE_MCP_TOKEN``); nothing in the live call path uses it today."""
 
-import logging
 import re
+
 import requests
 from scion_sdk.config import setting
 from scion_sdk.exceptions import AuthError, UnauthorizedError
