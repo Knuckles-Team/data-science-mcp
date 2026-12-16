@@ -1,0 +1,37 @@
+{
+  "topic": "data-science-mcp — operations the data-platform vocabulary needs",
+  "voice": "af_heart",
+  "speed": 165,
+  "sentences": [
+    {
+      "beat": "hook",
+      "source": "README.md",
+      "text": "Integrates with scion-sdk IModelEvolver (CONCEPT:AU-AHE.harness.self-improvement-overview).."
+    },
+    {
+      "beat": "framing",
+      "source": "README.md",
+      "text": "data-science-mcp serves its domain over MCP as an agent-connector-sdk connector."
+    },
+    {
+      "beat": "tools",
+      "source": "README.md",
+      "text": "Consolidated Action-Routed MCP Tools: Minimizes token overhead and eliminates tool bloat in LLM contexts by grouping methods into optimized, togglable tool modules."
+    },
+    {
+      "beat": "tools",
+      "source": "README.md",
+      "text": "MCP tools: build_training_dataset, compose_reward, train_sft, train_dpo, train_grpo, merge_adapters_ties."
+    },
+    {
+      "beat": "connect",
+      "source": "README.md",
+      "text": "Integrated Graph Agent: Built-in Pydantic AI agent supporting the Agent Control Protocol (ACP) and standard Web interfaces (AG-UI)."
+    },
+    {
+      "beat": "use",
+      "source": "README.md",
+      "text": "Enterprise-Grade Security: Complete support for Eunomia policies, OIDC token delegation, and granular execution context tracking."
+    }
+  ]
+}
