@@ -46,6 +46,8 @@
 ## Review
 
 - Author: the verified-networks specification agent
-- Reviewer: spec-red-team reviewer (run before landing)
+- Reviewer: an independent adversarial reviewer, a fresh agent that saw only the specs (run 2026-12-17)
 - R-1: An export could differ from its description. Closed by: CONN-DATA-SCIENCE-MCP-NETWORK-TRAINING-R003
 - R-2: A run could not be reproduced. Closed by: CONN-DATA-SCIENCE-MCP-NETWORK-TRAINING-R005
+- R-3: A manifest can drift from the weights. Closed by: CONN-DATA-SCIENCE-MCP-NETWORK-TRAINING-R002
+- R-4: The trainable operators can be fewer than the catalogue. Closed by: CONN-DATA-SCIENCE-MCP-NETWORK-TRAINING-R001

@@ -36,7 +36,7 @@ The device has no floating-point unit.
 
 - The data set is not found: the call refuses `DATASET_NOT_FOUND`.
 - An operator is not trainable in the first slice: the call refuses `OPERATOR_NOT_TRAINABLE`.
-- The export reloads to different outputs: the call refuses `EXPORT_MISMATCH`.
+- The export reloads to different outputs: the call refuses `EXPORT_RELOAD_DIFFERS`.
 - The calibration data is missing: the call refuses `CALIBRATION_DATA_MISSING`.
 
 ## Requirements

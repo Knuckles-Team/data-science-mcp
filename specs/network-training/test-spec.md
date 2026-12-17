@@ -8,7 +8,7 @@ Test contract for the rows of `CONN-DATA-SCIENCE-MCP-NETWORK-TRAINING`. Each tes
 
 - **T-001** (`CONN-DATA-SCIENCE-MCP-NETWORK-TRAINING-R001`): Tests train a small perceptron twice with one seed and compare digests. They also set a budget of one epoch with ten epochs needed. (`tests/test_network_training.py::test_training_stops_with_budget_exceeded_and_is_reproducible_for_one_seed`) (planned).
 - **T-002** (`CONN-DATA-SCIENCE-MCP-NETWORK-TRAINING-R002`): Tests export a trained perceptron and compare the manifest with its description layer by layer. (`tests/test_network_training.py::test_export_manifest_lists_layers_shapes_and_digests`) (planned).
-- **T-003** (`CONN-DATA-SCIENCE-MCP-NETWORK-TRAINING-R003`): Tests corrupt one tensor byte after the export and expect the refusal. (`tests/test_network_training.py::test_a_corrupted_tensor_file_refuses_export_mismatch`) (planned).
+- **T-003** (`CONN-DATA-SCIENCE-MCP-NETWORK-TRAINING-R003`): Tests corrupt one tensor byte after the export, run `network_reload_check` on the stored file and expect the refusal. (`tests/test_network_training.py::test_a_corrupted_tensor_file_refuses_export_reload_differs`) (planned).
 - **T-004** (`CONN-DATA-SCIENCE-MCP-NETWORK-TRAINING-R004`): Tests quantize a trained perceptron to 8 bits and compare the manifest format and the reported accuracy. (`tests/test_network_training.py::test_quantized_export_names_its_format_and_reports_measured_accuracy`) (planned).
 - **T-005** (`CONN-DATA-SCIENCE-MCP-NETWORK-TRAINING-R005`): A test recomputes each digest from the files and compares it with the record. (`tests/test_network_training.py::test_training_record_digests_match_the_files`) (planned).
 
