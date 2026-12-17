@@ -37,6 +37,7 @@ The `data-science-mcp` server serves its packaged skills, prompts and ontology t
 - **FR-003**: ML engineer agent: prepare corpora and run fine-tuning and deep-model training. Rows: `CONN-DATA-SCIENCE-MCP-CONNECTOR-CONTENT-R004`.
 - **FR-004**: Data science operator agent. Rows: `CONN-DATA-SCIENCE-MCP-CONNECTOR-CONTENT-R005`.
 - **FR-005**: Quant analyst agent: quote, size and validate trading strategies from numeric series. Rows: `CONN-DATA-SCIENCE-MCP-CONNECTOR-CONTENT-R006`.
+- **FR-006**: Every prompt states what it changes and waits for approval on each destructive tool it names. Rows: `CONN-DATA-SCIENCE-MCP-CONNECTOR-CONTENT-R007`.
 
 ## Success Criteria
 
@@ -45,6 +46,7 @@ The `data-science-mcp` server serves its packaged skills, prompts and ontology t
 - **SC-003**: The prompt `data-science-mcp-ml-engineer` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-DATA-SCIENCE-MCP-CONNECTOR-CONTENT-R004`.
 - **SC-004**: The prompt `data-science-mcp-operator` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-DATA-SCIENCE-MCP-CONNECTOR-CONTENT-R005`.
 - **SC-005**: The prompt `data-science-mcp-quant-analyst` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-DATA-SCIENCE-MCP-CONNECTOR-CONTENT-R006`.
+- **SC-006**: Every prompt states what it changes and waits for approval on each destructive tool it names. Rows: `CONN-DATA-SCIENCE-MCP-CONNECTOR-CONTENT-R007`.
 
 ## Assumptions
 
@@ -60,3 +62,4 @@ The `data-science-mcp` server serves its packaged skills, prompts and ontology t
 | FR-003 | `CONN-DATA-SCIENCE-MCP-CONNECTOR-CONTENT-R004` | [plan.md](plan.md) | T-003 | [test-spec.md](test-spec.md) |
 | FR-004 | `CONN-DATA-SCIENCE-MCP-CONNECTOR-CONTENT-R005` | [plan.md](plan.md) | T-004 | [test-spec.md](test-spec.md) |
 | FR-005 | `CONN-DATA-SCIENCE-MCP-CONNECTOR-CONTENT-R006` | [plan.md](plan.md) | T-005 | [test-spec.md](test-spec.md) |
+| FR-006 | `CONN-DATA-SCIENCE-MCP-CONNECTOR-CONTENT-R007` | plan.md Production caller chain | T-006 | tests/test_prompt_approval.py::test_every_prompt_waits_for_approval_on_the_destructive_tools_it_names |

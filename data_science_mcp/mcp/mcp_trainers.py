@@ -26,6 +26,11 @@ def _has_torch() -> bool:
         return False
 
 
+#: A training run writes adapters or checkpoints and an upload sends judgments to the
+#: engine, so these tools are declared destructive: the caller's approval rules apply.
+_WRITES_FILES = {"destructiveHint": True, "readOnlyHint": False}
+
+
 def register_trainer_tools(mcp: FastMCP) -> None:
     """Register the gradient-trainer tools (tag ``model-training``)."""
 
@@ -96,7 +101,7 @@ def register_trainer_tools(mcp: FastMCP) -> None:
         report = trainer.train(dataset)
         return {"kind": kind, "plan": plan, "executed": True, "report": report}
 
-    @mcp.tool(tags={"model-training"})
+    @mcp.tool(tags={"model-training"}, annotations=_WRITES_FILES)
     def train_sft(dataset_json: str = "[]", options_json: str = "{}") -> str:
         """Supervised fine-tune on an ``sft`` corpus (CONCEPT:AU-AHE.evaluation.adaptive-reasoning-effort).
 
@@ -110,7 +115,7 @@ def register_trainer_tools(mcp: FastMCP) -> None:
         """
         return _dispatch("sft", dataset_json, options_json, _run)
 
-    @mcp.tool(tags={"model-training"})
+    @mcp.tool(tags={"model-training"}, annotations=_WRITES_FILES)
     def train_dpo(dataset_json: str = "[]", options_json: str = "{}") -> str:
         """Preference-optimise on a ``dpo`` corpus (CONCEPT:AU-AHE.evaluation.adaptive-reasoning-effort).
 
@@ -120,7 +125,7 @@ def register_trainer_tools(mcp: FastMCP) -> None:
         """
         return _dispatch("dpo", dataset_json, options_json, _run)
 
-    @mcp.tool(tags={"model-training"})
+    @mcp.tool(tags={"model-training"}, annotations=_WRITES_FILES)
     def train_grpo(dataset_json: str = "[]", options_json: str = "{}") -> str:
         """GRPO on advantage-tagged groups (CONCEPT:AU-AHE.evaluation.adaptive-reasoning-effort).
 
@@ -132,7 +137,7 @@ def register_trainer_tools(mcp: FastMCP) -> None:
         """
         return _dispatch("grpo", dataset_json, options_json, _run)
 
-    @mcp.tool(tags={"model-training"})
+    @mcp.tool(tags={"model-training"}, annotations=_WRITES_FILES)
     def train_reward(dataset_json: str = "[]", options_json: str = "{}") -> str:
         """Train a Bradley-Terry reward model on preference pairs (CONCEPT:DS-AHE.reward.one-sequence-level-score).
 
@@ -148,7 +153,7 @@ def register_trainer_tools(mcp: FastMCP) -> None:
         """
         return _dispatch("reward", dataset_json, options_json, _run)
 
-    @mcp.tool(tags={"model-training"})
+    @mcp.tool(tags={"model-training"}, annotations=_WRITES_FILES)
     def train_ppo(dataset_json: str = "[]", options_json: str = "{}") -> str:
         """Proximal Policy Optimization with GAE + value head (CONCEPT:DS-AHE.trainer.per-token-value).
 
@@ -166,7 +171,7 @@ def register_trainer_tools(mcp: FastMCP) -> None:
         """
         return _dispatch("ppo", dataset_json, options_json, _run)
 
-    @mcp.tool(tags={"model-training"})
+    @mcp.tool(tags={"model-training"}, annotations=_WRITES_FILES)
     def merge_adapters_ties(
         base_json: str, task_vectors_json: str, options_json: str = "{}"
     ) -> str:
@@ -210,7 +215,7 @@ def register_trainer_tools(mcp: FastMCP) -> None:
         except Exception:  # defensive
             return json.dumps({"error": "Operation failed"})
 
-    @mcp.tool(tags={"model-training"})
+    @mcp.tool(tags={"model-training"}, annotations=_WRITES_FILES)
     def pretrain_model(dataset_json: str = "[]", options_json: str = "{}") -> str:
         """Pretrain a causal LM **from random init** (CONCEPT:DS-AHE.trainer.concept-2).
 
@@ -227,7 +232,7 @@ def register_trainer_tools(mcp: FastMCP) -> None:
         """
         return _dispatch("pretrain", dataset_json, options_json, _run_pretrain)
 
-    @mcp.tool(tags={"model-training"})
+    @mcp.tool(tags={"model-training"}, annotations=_WRITES_FILES)
     def train_tokenizer(corpus_json: str = "[]", options_json: str = "{}") -> str:
         """Train a byte-level BPE tokenizer from scratch (CONCEPT:DS-AHE.trainer.concept-2).
 
@@ -411,7 +416,11 @@ def register_distilled_score_tools(mcp: FastMCP) -> None:
     """Register ``upload_teacher_scores`` (tag ``model-training``)."""
     from scion_sdk.mcp.actor_binding import ACTOR_REQUIRED_META  # PLC0415
 
-    @mcp.tool(tags={"model-training"}, meta={ACTOR_REQUIRED_META: True})
+    @mcp.tool(
+        tags={"model-training"},
+        meta={ACTOR_REQUIRED_META: True},
+        annotations=_WRITES_FILES,
+    )
     async def upload_teacher_scores(
         scorer_id: str,
         scorer_revision: int,
