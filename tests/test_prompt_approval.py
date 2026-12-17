@@ -1,4 +1,4 @@
-"""Every prompt states what it changes and waits for approval on each destructive tool it names (CONN-DATA-SCIENCE-MCP-CONNECTOR-CONTENT-R007)."""
+"""Every prompt states what it changes and waits for approval on each destructive tool it names (CONN-DATA-SCIENCE-MCP-CONNECTOR-CONTENT-R009)."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-pytestmark = [pytest.mark.spec("CONN-DATA-SCIENCE-MCP-CONNECTOR-CONTENT-R007")]
+pytestmark = [pytest.mark.spec("CONN-DATA-SCIENCE-MCP-CONNECTOR-CONTENT-R009")]
 
 PROMPTS = Path(__file__).resolve().parents[1] / "data_science_mcp" / "prompts"
 MARK = "Changes and approval:"

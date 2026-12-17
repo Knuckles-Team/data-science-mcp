@@ -12,4 +12,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [ ] T006 [US1] CONN-DATA-SCIENCE-MCP-CONNECTOR-CONTENT-R006 Quant analyst agent: quote, size and validate trading strategies from numeric series.
 - [ ] T007 [US1] CONN-DATA-SCIENCE-MCP-CONNECTOR-CONTENT-R007 The connector declares what it provides to the core.
 - [ ] T008 [US1] CONN-DATA-SCIENCE-MCP-CONNECTOR-CONTENT-R009 Every prompt states what it changes and waits for approval on each destructive tool it names.
-- [ ] T009 [US1] CONN-DATA-SCIENCE-MCP-CONNECTOR-CONTENT-R009 Every hand-written tool states its effect: read, write or destructive.
+- [ ] T009 [US1] CONN-DATA-SCIENCE-MCP-CONNECTOR-CONTENT-R010 Every hand-written tool states its effect: read, write or destructive.
