@@ -54,6 +54,10 @@ The repository pre-commit hooks apply: `ruff-format`, `connector-standard`, `sec
 ## Production caller chain
 
 1. `CONN-DATA-SCIENCE-MCP-CONNECTOR-CONTENT-R001`: The `data-science-mcp` console script in pyproject.toml runs `scion_sdk.cli:serve`, which loads the `scion_sdk.connector` entry point `data-science-mcp = data_science_mcp:connector` and builds the server from `data_science_mcp/__init__.py::connector`.
+2. `CONN-DATA-SCIENCE-MCP-CONNECTOR-CONTENT-R003`: MCP `prompts/list` -> `data_science_mcp/prompts/data-science-mcp-data-scientist.json` served by the SDK from the package.
+3. `CONN-DATA-SCIENCE-MCP-CONNECTOR-CONTENT-R004`: MCP `prompts/list` -> `data_science_mcp/prompts/data-science-mcp-ml-engineer.json` served by the SDK from the package.
+4. `CONN-DATA-SCIENCE-MCP-CONNECTOR-CONTENT-R005`: MCP `prompts/list` -> `data_science_mcp/prompts/data-science-mcp-operator.json` served by the SDK from the package.
+5. `CONN-DATA-SCIENCE-MCP-CONNECTOR-CONTENT-R006`: MCP `prompts/list` -> `data_science_mcp/prompts/data-science-mcp-quant-analyst.json` served by the SDK from the package.
 
 ## Cross-repo seams
 

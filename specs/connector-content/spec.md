@@ -33,10 +33,18 @@ The `data-science-mcp` server serves its packaged skills, prompts and ontology t
 ## Requirements
 
 - **FR-001**: Default content. Rows: `CONN-DATA-SCIENCE-MCP-CONNECTOR-CONTENT-R001`.
+- **FR-002**: Data scientist agent: build models that are accurate and explainable. Rows: `CONN-DATA-SCIENCE-MCP-CONNECTOR-CONTENT-R003`.
+- **FR-003**: ML engineer agent: prepare corpora and run fine-tuning and deep-model training. Rows: `CONN-DATA-SCIENCE-MCP-CONNECTOR-CONTENT-R004`.
+- **FR-004**: Data science operator agent. Rows: `CONN-DATA-SCIENCE-MCP-CONNECTOR-CONTENT-R005`.
+- **FR-005**: Quant analyst agent: quote, size and validate trading strategies from numeric series. Rows: `CONN-DATA-SCIENCE-MCP-CONNECTOR-CONTENT-R006`.
 
 ## Success Criteria
 
 - **SC-001**: `resources/list` includes `skill://` and `ontology://`; `prompts/list` includes each packaged prompt. Planned test: `tests/test_default_content_surfaces.py::test_default_content_lists_skill_and_ontology_resources_and_prompts`. Rows: `CONN-DATA-SCIENCE-MCP-CONNECTOR-CONTENT-R001`.
+- **SC-002**: The prompt `data-science-mcp-data-scientist` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-DATA-SCIENCE-MCP-CONNECTOR-CONTENT-R003`.
+- **SC-003**: The prompt `data-science-mcp-ml-engineer` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-DATA-SCIENCE-MCP-CONNECTOR-CONTENT-R004`.
+- **SC-004**: The prompt `data-science-mcp-operator` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-DATA-SCIENCE-MCP-CONNECTOR-CONTENT-R005`.
+- **SC-005**: The prompt `data-science-mcp-quant-analyst` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-DATA-SCIENCE-MCP-CONNECTOR-CONTENT-R006`.
 
 ## Assumptions
 
@@ -48,3 +56,7 @@ The `data-science-mcp` server serves its packaged skills, prompts and ontology t
 | Label | Rows | Design section | Test ID | Evidence |
 |---|---|---|---|---|
 | FR-001 | `CONN-DATA-SCIENCE-MCP-CONNECTOR-CONTENT-R001` | [plan.md](plan.md) | T-001 | [test-spec.md](test-spec.md) |
+| FR-002 | `CONN-DATA-SCIENCE-MCP-CONNECTOR-CONTENT-R003` | [plan.md](plan.md) | T-002 | [test-spec.md](test-spec.md) |
+| FR-003 | `CONN-DATA-SCIENCE-MCP-CONNECTOR-CONTENT-R004` | [plan.md](plan.md) | T-003 | [test-spec.md](test-spec.md) |
+| FR-004 | `CONN-DATA-SCIENCE-MCP-CONNECTOR-CONTENT-R005` | [plan.md](plan.md) | T-004 | [test-spec.md](test-spec.md) |
+| FR-005 | `CONN-DATA-SCIENCE-MCP-CONNECTOR-CONTENT-R006` | [plan.md](plan.md) | T-005 | [test-spec.md](test-spec.md) |
