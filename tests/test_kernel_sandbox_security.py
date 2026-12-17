@@ -63,7 +63,9 @@ def fused_softmax(x):
 '''
 
 
-def _runner_verifier(*, timeout_s=10.0):
+# The clock is generous: starting a candidate on a loaded host must not turn a refusal into
+# a timeout. Only the hang test below needs the clock, and it passes its own.
+def _runner_verifier(*, timeout_s=60.0):
     """Exercise the signed nested-runner protocol with an explicit test command."""
     return KernelVerifier(
         get_kernel_task("fused-softmax"),
