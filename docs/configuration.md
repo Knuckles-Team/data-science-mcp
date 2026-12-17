@@ -20,6 +20,32 @@ skill whose certification or tool-schema fingerprint does not match the
 installed package. Use the compact/intent-oriented tool surface for delegated
 agents; expose verbose per-operation tools only for explicit operator diagnostics.
 
+## Settings
+
+The settings the tools read beyond the shared SDK transport, port, TLS and telemetry
+settings. Each tool group is registered unless its toggle is set to false.
+
+| Setting | Default | Meaning |
+|---------|---------|---------|
+| `DATA_SCIENCE_DATA_ROOT` | unset | The only folder the tools may read datasets from and write results to. |
+| `INFERENCE_BACKEND` | `vllm` | Served-model backend for rollouts: `vllm` or `sglang`. Both speak the OpenAI HTTP protocol. |
+| `INFERENCE_BASE_URL` | unset | Base URL of the inference server. When it is set, training steps that need generated text use it. |
+| `INFERENCE_MODEL` | empty | Served model id. |
+| `INFERENCE_API_KEY` | `EMPTY` | Key for the inference server; the placeholder suits local servers. |
+| `DSM_NEAR_PAIRS_LOCAL_MAX` | `20000` | Above this row count the local near-duplicate fallback is refused when the Rust engine is unavailable. `0` removes the cap. |
+| `DATA_SCIENCE_KERNEL_SANDBOX_IMAGE` | unset | Container image, pinned by sha256 digest, in which candidate kernels run. A tag-only reference is rejected. |
+| `DATA_SCIENCE_KERNEL_CONTAINER_RUNTIME` | `docker` | Runtime for that image: `docker` or `podman`. |
+| `DATA_SCIENCE_KERNEL_SANDBOX_COMMAND` | unset | Alternative to the image: a JSON argv array (no shell) that must contain the candidate and task placeholders. |
+
+| Tool toggle | Tool group |
+|-------------|------------|
+| `MODEL_TRAININGTOOL` | Model training, training data, trainers, distilled scores and deep delegation. |
+| `MODEL_EVOLUTIONTOOL` | Model evolution and ranking. |
+| `INTERPRETABILITYTOOL` | Interpretability tests and grading. |
+| `DATA_MANAGEMENTTOOL` | Dataset load, describe and split. |
+| `DATA_ENGINETOOL` | Corpus curation, deduplication, decontamination and lineage. |
+| `QUANTTOOL` | Quant compute kernels. |
+
 ## Runtime values and secrets
 
 - Provide service endpoints, tenant identifiers, credentials, and model keys
