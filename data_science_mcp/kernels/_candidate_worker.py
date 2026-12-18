@@ -143,6 +143,9 @@ def main() -> int:
     if len(sys.argv) != 3:
         return 2
     _apply_resource_limits()
+    # The interpreter is up and the candidate source is about to run: the
+    # broker starts the candidate's load deadline from this event.
+    _send(_response(0, nonce=None, status="started"))
     function, load_error = _load_candidate(Path(sys.argv[1]), sys.argv[2])
     if load_error is not None:
         _send(_response(0, nonce=None, status="error", error=load_error))

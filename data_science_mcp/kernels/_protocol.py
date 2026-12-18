@@ -14,6 +14,15 @@ import numpy as np
 PROTOCOL_VERSION = 1
 AUTH_KEY_BYTES = 32
 MAX_CONTROL_LINE_BYTES = 8 * 1024 * 1024
+#: Backstop for trusted start-up work (interpreter and numpy import, reference
+#: baselines, container start). It equals the largest verifier timeout, so it
+#: bounds a process that never signals readiness without lengthening any run.
+#: The per-call and total deadlines start from the readiness events below.
+STARTUP_BACKSTOP_S = 300.0
+#: Written to the supervisor's stderr once the candidate is loaded and ready for
+#: its first call. Only the trusted supervisor writes its own stderr; a candidate
+#: that could forge it would only start its own clock earlier.
+SUPERVISOR_READY_MARKER = b"kernel-supervisor-ready\n"
 MAX_ARRAY_BYTES = 4 * 1024 * 1024
 MAX_ARRAY_ELEMENTS = 524_288
 MAX_ARRAY_DIMENSIONS = 8

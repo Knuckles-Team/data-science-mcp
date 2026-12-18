@@ -24,7 +24,8 @@ import signal
 import subprocess
 import tempfile
 import threading
-from collections.abc import Sequence
+import time
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -32,6 +33,8 @@ from typing import Any
 from data_science_mcp.kernels._protocol import (
     AUTH_KEY_BYTES,
     PROTOCOL_VERSION,
+    STARTUP_BACKSTOP_S,
+    SUPERVISOR_READY_MARKER,
     ProtocolError,
     encode_line,
     loads_json,
@@ -53,6 +56,9 @@ class VerifierResult:
 _MAX_CANDIDATE_BYTES = 256 * 1024
 _MAX_SANDBOX_COMMAND_BYTES = 32 * 1024
 _MAX_SANDBOX_OUTPUT_BYTES = 128 * 1024
+#: How often the wait loops re-check the process and the readiness event; this
+#: is a polling slice, not a deadline.
+_POLL_S = 0.05
 _MAX_SUPERVISOR_REQUEST_BYTES = 2048
 _SANDBOX_PLACEHOLDERS = ("{candidate}", "{task}")
 _PINNED_IMAGE_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:/-]{0,446}@sha256:[0-9a-f]{64}")
@@ -180,6 +186,7 @@ class KernelVerifier:
         timeout_s: float = 30.0,
         speedup_cap: float = 50.0,
         sandbox_command: Sequence[str] | None = None,
+        clock: Callable[[], float] = time.monotonic,
     ) -> None:
         if not _finite_in_range(timeout_s, 0.1, 300.0):
             raise ValueError("Kernel timeout must be between 0.1 and 300 seconds")
@@ -188,6 +195,7 @@ class KernelVerifier:
         self.task = task
         self.timeout_s = float(timeout_s)
         self.speedup_cap = float(speedup_cap)
+        self._clock = clock
         self.sandbox_command = (
             _validate_sandbox_command(sandbox_command)
             if sandbox_command is not None
@@ -267,6 +275,32 @@ class KernelVerifier:
         except (OSError, ProcessLookupError):
             pass
 
+    def _wait_for_exit(
+        self, proc: subprocess.Popen[bytes], ready: threading.Event
+    ) -> int:
+        """Wait for the sandbox to exit within the verifier's deadline.
+
+        Start-up (interpreter and numpy import, reference baselines, container
+        start) is trusted work whose duration depends on host load, so
+        ``timeout_s`` is measured from the supervisor's readiness event, when
+        the candidate is loaded. Before that event only the start-up backstop
+        applies, so a sandbox that never becomes ready is still terminated.
+        """
+        began = self._clock()
+        while not ready.is_set() and proc.poll() is None:
+            if self._clock() - began >= STARTUP_BACKSTOP_S:
+                raise subprocess.TimeoutExpired(proc.args, STARTUP_BACKSTOP_S)
+            ready.wait(_POLL_S)
+        began = self._clock()
+        while (returncode := proc.poll()) is None:
+            if self._clock() - began >= self.timeout_s:
+                raise subprocess.TimeoutExpired(proc.args, self.timeout_s)
+            try:
+                return proc.wait(timeout=_POLL_S)
+            except subprocess.TimeoutExpired:
+                continue
+        return returncode
+
     def _run_bounded(
         self,
         argv: list[str],
@@ -292,6 +326,7 @@ class KernelVerifier:
         used = [0]
         lock = threading.Lock()
         overflow = threading.Event()
+        ready = threading.Event()
 
         def drain(name: str) -> None:
             stream = streams[name]
@@ -306,6 +341,11 @@ class KernelVerifier:
                         used[0] += len(accepted)
                         if len(accepted) != len(chunk):
                             overflow.set()
+                        if (
+                            name == "stderr"
+                            and SUPERVISOR_READY_MARKER in buffers[name]
+                        ):
+                            ready.set()
                     if overflow.is_set():
                         self._terminate_process(proc)
                         return
@@ -327,7 +367,7 @@ class KernelVerifier:
             finally:
                 proc.stdin.close()
         try:
-            returncode = proc.wait(timeout=self.timeout_s)
+            returncode = self._wait_for_exit(proc, ready)
         except subprocess.TimeoutExpired:
             self._terminate_process(proc)
             proc.wait()

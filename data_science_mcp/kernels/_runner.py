@@ -29,6 +29,8 @@ from data_science_mcp.kernels._protocol import (
     AUTH_KEY_BYTES,
     MAX_CONTROL_LINE_BYTES,
     PROTOCOL_VERSION,
+    STARTUP_BACKSTOP_S,
+    SUPERVISOR_READY_MARKER,
     ProtocolError,
     decode_array,
     encode_array,
@@ -239,6 +241,17 @@ class WorkerClient:
         }
         try:
             self._write(encode_line(bootstrap, limit=1024))
+            # Start-up (interpreters, imports) is not the candidate's time: the
+            # load deadline starts when the broker reports the candidate started.
+            started = self._read_response(0, None, STARTUP_BACKSTOP_S)
+            if (
+                started["status"] != "started"
+                or started["result"] is not None
+                or started["error"] is not None
+            ):
+                if started["status"] == "error":
+                    raise WorkerFailure(_safe_worker_error(started["error"]))
+                raise WorkerFailure("candidate protocol violation")
             response = self._read_response(0, None)
             if (
                 response["status"] != "ready"
@@ -273,8 +286,11 @@ class WorkerClient:
         self,
         sequence: int,
         nonce: str | None,
+        timeout_s: float | None = None,
     ) -> dict[str, object]:
-        raw = self._stdout.receive(self._call_timeout_s)
+        raw = self._stdout.receive(
+            self._call_timeout_s if timeout_s is None else timeout_s
+        )
         self._stderr.check()
         try:
             body = require_exact_keys(
@@ -295,7 +311,7 @@ class WorkerClient:
             or response_sequence != sequence
             or body["nonce"] != nonce
             or not isinstance(body["status"], str)
-            or body["status"] not in {"ready", "ok", "error", "closed"}
+            or body["status"] not in {"started", "ready", "ok", "error", "closed"}
         ):
             self._terminate()
             raise WorkerFailure("candidate protocol violation")
@@ -382,6 +398,15 @@ def _failure(error: str) -> dict[str, object]:
     }
 
 
+def _announce_ready() -> None:
+    """Tell the host the candidate is loaded; its total deadline starts here."""
+    try:
+        sys.stderr.buffer.write(SUPERVISOR_READY_MARKER)
+        sys.stderr.buffer.flush()
+    except (OSError, ValueError):
+        return
+
+
 def _run(
     candidate_path: Path, task_name: str, call_timeout_s: float
 ) -> dict[str, object]:
@@ -429,6 +454,7 @@ def _run(
             call_timeout_s=call_timeout_s,
             cwd=str(candidate_path.parent),
         ) as worker:
+            _announce_ready()
             for encoded_arguments, expected_array in challenges:
                 started = time.perf_counter_ns()
                 encoded_result = worker.call(encoded_arguments)

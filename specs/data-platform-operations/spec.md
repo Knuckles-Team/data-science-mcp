@@ -14,13 +14,14 @@ The existing specs in `specs/` cover packaged content and identity, not tool ope
 
 ## Scope and interfaces
 
-Owned: the one operation named in the row, touching `data_science_mcp/mcp_server.py`. Non-goal: anything in the medulla vocabulary itself.
+Owned: the operation named in the first row, touching `data_science_mcp/mcp_server.py`, and the kernel verifier's deadline contract in the second row, touching `data_science_mcp/kernels/`. Non-goal: anything in the medulla vocabulary itself.
 
 ## Traceability
 
 | Requirement | Design section | Test ID | Evidence |
 |---|---|---|---|
 | CONN-DATA-SCIENCE-MCP-DATA-PLATFORM-OPERATIONS-R001 | plan.md | T-001 |  |
+| CONN-DATA-SCIENCE-MCP-DATA-PLATFORM-OPERATIONS-R002 | plan.md | T-002 |  |
 
 ## Open questions
 
@@ -35,6 +36,7 @@ The medulla data-platform vocabulary answers competency questions from connector
 **Acceptance Scenarios**:
 
 1. **Given** the connector is configured, **When** the behaviour of row `CONN-DATA-SCIENCE-MCP-DATA-PLATFORM-OPERATIONS-R001` (run-registry read) is exercised, **Then** fixture runs list returns metrics and a baseline id. Planned test: `tests/test_mcp_tools.py::test_run_registry_read_returns_metrics_and_baseline`.
+2. **Given** a kernel sandbox is configured, **When** the behaviour of row `CONN-DATA-SCIENCE-MCP-DATA-PLATFORM-OPERATIONS-R002` (kernel verification deadlines start at readiness) is exercised, **Then** a correct candidate passes and each adversarial candidate gets its named error under host load. Proving test: `tests/test_kernel_sandbox_security.py::test_total_deadline_is_measured_from_readiness_on_the_injected_clock`.
 
 ### Edge Cases
 
@@ -43,10 +45,12 @@ The medulla data-platform vocabulary answers competency questions from connector
 ## Requirements
 
 - **FR-001**: Run-registry read. Rows: `CONN-DATA-SCIENCE-MCP-DATA-PLATFORM-OPERATIONS-R001`.
+- **FR-002**: Kernel verification deadlines start at readiness. Rows: `CONN-DATA-SCIENCE-MCP-DATA-PLATFORM-OPERATIONS-R002`.
 
 ## Success Criteria
 
 - **SC-001**: Fixture runs list returns metrics and a baseline id. Planned test: `tests/test_mcp_tools.py::test_run_registry_read_returns_metrics_and_baseline`. Rows: `CONN-DATA-SCIENCE-MCP-DATA-PLATFORM-OPERATIONS-R001`.
+- **SC-002**: A kernel candidate's verdict does not depend on how long interpreter start-up took. Rows: `CONN-DATA-SCIENCE-MCP-DATA-PLATFORM-OPERATIONS-R002`.
 
 ## Assumptions
 
@@ -58,3 +62,4 @@ The medulla data-platform vocabulary answers competency questions from connector
 | Label | Rows | Design section | Test ID | Evidence |
 |---|---|---|---|---|
 | FR-001 | `CONN-DATA-SCIENCE-MCP-DATA-PLATFORM-OPERATIONS-R001` | [plan.md](plan.md) | T-001 | [test-spec.md](test-spec.md) |
+| FR-002 | `CONN-DATA-SCIENCE-MCP-DATA-PLATFORM-OPERATIONS-R002` | [plan.md](plan.md) | T-002 | [test-spec.md](test-spec.md) |

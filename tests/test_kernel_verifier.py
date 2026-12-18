@@ -10,8 +10,11 @@ from __future__ import annotations
 
 import sys
 
+import pytest
 
 from data_science_mcp.kernels import KernelVerifier, get_kernel_task
+
+pytestmark = pytest.mark.spec("CONN-DATA-SCIENCE-MCP-DATA-PLATFORM-OPERATIONS-R002")
 
 # A correct, vectorized fused-softmax candidate.
 _CORRECT = """

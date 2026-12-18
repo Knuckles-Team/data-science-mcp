@@ -16,7 +16,7 @@ The operation joins the existing tool surface in `data_science_mcp/mcp_server.py
 - **Project Type**: connector (MCP server)
 - **Performance Goals**: N/A
 - **Constraints**: one tool per API operation; shared capabilities come from the SDK
-- **Scale/Scope**: 1 rows
+- **Scale/Scope**: 2 rows
 
 ## Constitution Check
 
@@ -67,6 +67,8 @@ The repository pre-commit hooks apply: `ruff-format`, `connector-standard`, `sec
 ## Production caller chain
 
 1. `CONN-DATA-SCIENCE-MCP-DATA-PLATFORM-OPERATIONS-R001`: (planned) The `data-science-mcp` console script runs `scion_sdk.cli:serve` and loads `data_science_mcp/__init__.py::connector`; the new read tool will register through `tool_registry` next to `register_model_evolution_tools` in `data_science_mcp/mcp_server.py`, and run records today live only in `data_science_mcp/tracking.py::RunTracker`.
+
+2. `CONN-DATA-SCIENCE-MCP-DATA-PLATFORM-OPERATIONS-R002`: `KernelVerifier.verify` in `data_science_mcp/kernels/kernel_verifier.py` runs `data_science_mcp.kernels._runner`, which starts `_worker.py`, which starts `_candidate_worker.py`; the readiness events travel back the same way.
 
 ## Cross-repo seams
 

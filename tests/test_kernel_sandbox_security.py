@@ -3,6 +3,7 @@
 import json
 import subprocess
 import sys
+import threading
 from unittest.mock import patch
 
 import pytest
@@ -14,7 +15,9 @@ from data_science_mcp.kernels.kernel_verifier import (
     configured_kernel_sandbox_image,
 )
 
-_FORGED_STDOUT = r'''
+pytestmark = pytest.mark.spec("CONN-DATA-SCIENCE-MCP-DATA-PLATFORM-OPERATIONS-R002")
+
+_FORGED_STDOUT = r"""
 import json
 import numpy as np
 
@@ -29,16 +32,16 @@ def fused_softmax(x):
     z = x - x.max(axis=-1, keepdims=True)
     e = np.exp(z)
     return e / e.sum(axis=-1, keepdims=True)
-'''
+"""
 
-_EXIT_PROCESS = r'''
+_EXIT_PROCESS = r"""
 import os
 
 def fused_softmax(x):
     os._exit(0)
-'''
+"""
 
-_MONKEYPATCH_TRUSTED_APIS = r'''
+_MONKEYPATCH_TRUSTED_APIS = r"""
 import numpy as np
 import time
 
@@ -48,22 +51,83 @@ time.perf_counter_ns = lambda: 1
 
 def fused_softmax(x):
     return x
-'''
+"""
 
-_OVERSIZED_STDOUT = r'''
+_OVERSIZED_STDOUT = r"""
 def fused_softmax(x):
     print("x" * (9 * 1024 * 1024), flush=True)
     return x
-'''
+"""
 
-_HANG = r'''
+_HANG = r"""
 def fused_softmax(x):
     while True:
         pass
-'''
+"""
+
+_HANG_AT_LOAD = r"""
+while True:
+    pass
+"""
 
 
-def _runner_verifier(*, timeout_s=10.0):
+def _frozen_clock() -> float:
+    """A clock that never advances: the supervisor's total deadline cannot fire.
+
+    The tests that expect the candidate's own call or load deadline to end the
+    run use it, so a slow interpreter start under load cannot turn their
+    verdict into the supervisor's ``timeout``.
+    """
+    return 0.0
+
+
+class _TickingClock:
+    """Virtual time: every reading is one second after the previous one."""
+
+    def __init__(self) -> None:
+        self.now = 0.0
+
+    def __call__(self) -> float:
+        self.now += 1.0
+        return self.now
+
+
+class _FakeReady:
+    """A readiness event that becomes set after ``after`` waits."""
+
+    def __init__(self, after: int | None) -> None:
+        self.waits = 0
+        self.after = after
+
+    def is_set(self) -> bool:
+        return self.after is not None and self.waits >= self.after
+
+    def wait(self, _timeout: float) -> bool:
+        self.waits += 1
+        return self.is_set()
+
+
+class _RunningProcess:
+    """A sandbox process that never exits on its own, or exits when told to."""
+
+    args = ["sandbox"]
+
+    def __init__(self, exits_after_polls: int | None = None) -> None:
+        self.polls = 0
+        self.exits_after_polls = exits_after_polls
+
+    def poll(self) -> int | None:
+        self.polls += 1
+        done = (
+            self.exits_after_polls is not None and self.polls > self.exits_after_polls
+        )
+        return 0 if done else None
+
+    def wait(self, timeout: float) -> int:
+        raise subprocess.TimeoutExpired(self.args, timeout)
+
+
+def _runner_verifier(*, timeout_s=10.0, clock=None):
     """Exercise the signed nested-runner protocol with an explicit test command."""
     return KernelVerifier(
         get_kernel_task("fused-softmax"),
@@ -75,6 +139,7 @@ def _runner_verifier(*, timeout_s=10.0):
             "{candidate}",
             "{task}",
         ],
+        **({} if clock is None else {"clock": clock}),
     )
 
 
@@ -127,7 +192,7 @@ def test_sandbox_output_is_bounded(tmp_path):
 @pytest.mark.parametrize(
     "stdout",
     [
-        '[]\n',
+        "[]\n",
         '{"passed": true, "speedup": NaN, "candidate_time": 1, '
         '"reference_time": 1, "error": null}\n',
         '{"passed": false, "speedup": 10, "candidate_time": 0, '
@@ -217,14 +282,80 @@ def test_candidate_oversized_stdout_is_terminated_and_rejected():
 
 
 def test_candidate_hang_is_terminated_and_rejected():
-    result = _runner_verifier(timeout_s=5.0).verify(_HANG)
+    result = _runner_verifier(timeout_s=5.0, clock=_frozen_clock).verify(_HANG)
 
     assert result.passed is False
     assert result.reward == 0.0
     assert result.detail["error"] == "candidate timeout"
 
 
-@pytest.mark.parametrize("image", ["--privileged", "sandbox:latest", "image\n--privileged"])
+def test_candidate_hang_at_load_is_terminated_from_the_started_event():
+    result = _runner_verifier(timeout_s=5.0, clock=_frozen_clock).verify(_HANG_AT_LOAD)
+
+    assert result.passed is False
+    assert result.reward == 0.0
+    assert result.detail["error"] == "candidate timeout"
+
+
+def test_supervisor_announces_readiness_before_the_total_deadline_starts():
+    verifier = _runner_verifier()
+    seen: list[bool] = []
+    wait = verifier._wait_for_exit
+
+    def spy(proc, ready: threading.Event) -> int:
+        code = wait(proc, ready)
+        seen.append(ready.is_set())
+        return code
+
+    with patch.object(verifier, "_wait_for_exit", side_effect=spy):
+        result = verifier.verify(
+            "import numpy as np\n"
+            "def fused_softmax(x):\n"
+            "    z = x - x.max(axis=-1, keepdims=True)\n"
+            "    e = np.exp(z)\n"
+            "    return e / e.sum(axis=-1, keepdims=True)\n"
+        )
+
+    assert result.passed is True
+    assert seen == [True]
+
+
+def test_total_deadline_is_measured_from_readiness_on_the_injected_clock():
+    clock = _TickingClock()
+    verifier = _runner_verifier(timeout_s=30.0, clock=clock)
+    ready = _FakeReady(after=200)  # start-up takes 200 s of virtual time
+
+    with pytest.raises(subprocess.TimeoutExpired) as raised:
+        verifier._wait_for_exit(_RunningProcess(), ready)
+
+    assert raised.value.timeout == 30.0
+    # 200 s of start-up did not use the 30 s budget: it ran 30 s past readiness.
+    assert clock.now > 200.0 + 30.0
+
+
+def test_sandbox_that_never_becomes_ready_still_hits_the_startup_backstop():
+    clock = _TickingClock()
+    verifier = _runner_verifier(timeout_s=30.0, clock=clock)
+
+    with pytest.raises(subprocess.TimeoutExpired) as raised:
+        verifier._wait_for_exit(_RunningProcess(), _FakeReady(after=None))
+
+    assert raised.value.timeout == 300.0
+    assert clock.now >= 300.0
+
+
+def test_sandbox_exit_ends_the_wait_without_any_deadline():
+    verifier = _runner_verifier(timeout_s=30.0, clock=_frozen_clock)
+
+    assert (
+        verifier._wait_for_exit(_RunningProcess(exits_after_polls=3), _FakeReady(0))
+        == 0
+    )
+
+
+@pytest.mark.parametrize(
+    "image", ["--privileged", "sandbox:latest", "image\n--privileged"]
+)
 def test_container_image_must_be_an_immutable_reference(monkeypatch, image):
     monkeypatch.setenv("DATA_SCIENCE_KERNEL_SANDBOX_IMAGE", image)
 

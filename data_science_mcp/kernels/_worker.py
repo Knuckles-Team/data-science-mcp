@@ -24,6 +24,7 @@ from data_science_mcp.kernels._protocol import (
     AUTH_KEY_BYTES,
     MAX_CONTROL_LINE_BYTES,
     PROTOCOL_VERSION,
+    STARTUP_BACKSTOP_S,
     ProtocolError,
     decode_array,
     encode_array,
@@ -284,6 +285,18 @@ class CandidateProcess:
             return value
         return "candidate execution failed"
 
+    def wait_started(self, timeout_s: float) -> None:
+        """Wait for the interpreter's start-up event; no candidate code ran yet."""
+        response = self._receive(0, None, timeout_s)
+        if (
+            response["status"] == "started"
+            and response["result"] is None
+            and response["error"] is None
+        ):
+            return
+        self._fail("candidate protocol violation")
+        raise CandidateFailure("candidate protocol violation")
+
     def wait_ready(self, timeout_s: float) -> None:
         response = self._receive(0, None, timeout_s)
         if (
@@ -442,6 +455,8 @@ def main() -> int:
     try:
         candidate = CandidateProcess(Path(sys.argv[1]), sys.argv[2], cwd=os.getcwd())
         try:
+            candidate.wait_started(STARTUP_BACKSTOP_S)
+            _send_signed(key, 0, nonce=None, status="started")
             candidate.wait_ready(timeout_s)
         except CandidateFailure as exc:
             _send_signed(key, 0, nonce=None, status="error", error=str(exc))
