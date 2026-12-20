@@ -1,17 +1,23 @@
-# data-science-mcp
+# Python
 
-Model training, evaluation, and evolution tools for agentic ML workflows — an
-**MCP Server + A2A Agent** for the Arbora ecosystem, with compute delegated
-to the Rust **medulla** engine.
+Reads your Python data science workspace to build training datasets, fit and cross-validate models, and price derivatives and market-making strategies.
 
-!!! info "Official documentation"
-    This site is the canonical reference for `data-science-mcp`, maintained alongside
-    every release.
+**Ask your agent**
 
-[![PyPI](https://img.shields.io/pypi/v/data-science-mcp)](https://pypi.org/project/data-science-mcp/)
-![MCP Server](https://badge.mcpx.dev?type=server 'MCP Server')
-[![License](https://img.shields.io/pypi/l/data-science-mcp)](https://github.com/Knuckles-Team/data-science-mcp/blob/main/LICENSE)
-[![GitHub](https://img.shields.io/badge/source-GitHub-181717?logo=github)](https://github.com/Knuckles-Team/data-science-mcp)
+- Which training runs finished successfully this week?
+- How many rows are in this dataset?
+- Which model scores best on the validation set?
+
+**Use it through Arbora.** Connect your assistant once with `arbora plugin install --harness <your harness>`,
+then ask in plain words, or look for its tools with `find(intent="Python tools")`. [How to use Arbora](/use/).
+
+**Install it on its own**
+
+```
+pip install data-science-mcp
+```
+
+**What needs your approval.** Anything that changes data asks first, for example `build_training_dataset`, `compose_reward`, `curate_corpus`, `decontaminate_corpus`.
 
 ## Overview
 
@@ -61,7 +67,3 @@ data-science-mcp --transport streamable-http --host 0.0.0.0 --port 8000
 See **[Installation](installation.md)** and **[Deployment](deployment.md)** for the
 full matrix (PyPI extras, Docker image, all transports, the A2A agent, reverse proxy,
 DNS).
-
-## Spec delivery
-
-[Spec delivery dashboard](spec-delivery/).

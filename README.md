@@ -1,4 +1,7 @@
 # Data Science Mcp
+
+[![Pages](https://img.shields.io/badge/pages-knuckles--team.github.io/data--science--mcp-blue)](https://knuckles-team.github.io/data-science-mcp/) [![Canopy](https://img.shields.io/badge/canopy-data--science--mcp-green)](https://knuckles-team.github.io/architecture/#repo=data-science-mcp) [![Org](https://img.shields.io/badge/org-knuckles--team-lightgrey)](https://knuckles-team.github.io/)
+
 ## CLI or API | MCP | Agent
 
 ![PyPI - Version](https://img.shields.io/pypi/v/data-science-mcp)
