@@ -25,6 +25,9 @@ from typing import Any
 from fastmcp import FastMCP
 from pydantic import Field
 
+from data_science_mcp.effects import READ_ONLY
+from data_science_mcp.read_models import DeepModelRun
+
 
 def _has_torch() -> bool:
     try:
@@ -37,7 +40,7 @@ def _has_torch() -> bool:
 def register_deep_delegate_tools(mcp: FastMCP) -> None:
     """Register ``deep_train_predict`` (tag ``deep-delegate``)."""
 
-    @mcp.tool(tags={"deep-delegate"})
+    @mcp.tool(tags={"deep-delegate"}, annotations=READ_ONLY)
     def deep_train_predict(
         algo: str = Field(
             default="mlp_classify",
@@ -80,7 +83,7 @@ def register_deep_delegate_tools(mcp: FastMCP) -> None:
             '{"horizon":5,"lookback":5,"epochs":200,"hidden":16} (lstm_forecast); '
             '{"seed":0} (histgbm_classify).',
         ),
-    ) -> str:
+    ) -> DeepModelRun:
         """Fit + run one delegated deep/heavy model and return predictions/model as JSON.
 
         This is the single generic "train+predict" entry data-science-mcp lacked
@@ -90,39 +93,29 @@ def register_deep_delegate_tools(mcp: FastMCP) -> None:
         """
         algo = (algo or "mlp_classify").strip()
         if not _has_torch() and algo != "histgbm_classify":
-            return json.dumps(
-                {
-                    "algo": algo,
-                    "available": False,
-                    "error": "torch not installed — install data-science-mcp[training]",
-                }
-            )
+            return {
+                "algo": algo,
+                "available": False,
+                "error": "torch not installed — install data-science-mcp[training]",
+            }
         try:
             from data_science_mcp.training.deep_delegate import DEEP_ALGOS
         except ImportError:
-            return json.dumps(
-                {"algo": algo, "available": False, "error": "Operation failed"}
-            )
+            return {"algo": algo, "available": False, "error": "Operation failed"}
 
         fn = DEEP_ALGOS.get(algo)
         if fn is None:
-            return json.dumps(
-                {
-                    "algo": algo,
-                    "available": False,
-                    "error": f"unknown algo {algo!r}; choose one of {sorted(DEEP_ALGOS)}",
-                }
-            )
+            return {
+                "algo": algo,
+                "available": False,
+                "error": f"unknown algo {algo!r}; choose one of {sorted(DEEP_ALGOS)}",
+            }
         try:
             params: dict[str, Any] = json.loads(params_json) if params_json else {}
         except (TypeError, ValueError) as exc:
-            return json.dumps(
-                {"algo": algo, "error": f"invalid params_json: {type(exc).__name__}"}
-            )
+            return {"algo": algo, "error": f"invalid params_json: {type(exc).__name__}"}
         if not isinstance(params, dict):
-            return json.dumps(
-                {"algo": algo, "error": "params_json must decode to an object"}
-            )
+            return {"algo": algo, "error": "params_json must decode to an object"}
 
         kwargs = dict(params)
         try:
@@ -135,16 +128,12 @@ def register_deep_delegate_tools(mcp: FastMCP) -> None:
                 if algo in ("mlp_classify", "histgbm_classify") and x_predict_json:
                     kwargs["x_predict"] = json.loads(x_predict_json)
         except (TypeError, ValueError) as exc:
-            return json.dumps(
-                {"algo": algo, "error": f"invalid JSON input: {type(exc).__name__}"}
-            )
+            return {"algo": algo, "error": f"invalid JSON input: {type(exc).__name__}"}
 
         try:
             result = fn(**kwargs)
         except TypeError as exc:
-            return json.dumps(
-                {"algo": algo, "error": f"bad arguments: {type(exc).__name__}"}
-            )
+            return {"algo": algo, "error": f"bad arguments: {type(exc).__name__}"}
         except Exception:
-            return json.dumps({"algo": algo, "error": "Operation failed"})
-        return json.dumps({"algo": algo, "available": True, "result": result})
+            return {"algo": algo, "error": "Operation failed"}
+        return {"algo": algo, "available": True, "result": result}

@@ -5,6 +5,13 @@ All notable changes to `data-science-mcp` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Security
+- Every tool now declares its effect. Training, dataset loading, model
+  registration, lineage records, file output and uploads are served destructive
+  and need an approval; the other tools are served read-only.
+
 ## [2.3.13] - 2026-12-03
 
 ### Changed

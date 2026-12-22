@@ -16,6 +16,7 @@ from typing import Any
 from fastmcp import Context, FastMCP
 from pydantic import Field
 
+from data_science_mcp.effects import READ_ONLY
 from data_science_mcp.ml_engine import _ENGINE_REQUIRED_ERR, MLEngine
 
 
@@ -39,7 +40,7 @@ def _loads(name: str, raw: str) -> Any:
 def register_quant_tools(mcp: FastMCP) -> None:
     """Register one typed tool per ``client.finance`` kernel."""
 
-    @mcp.tool(tags={"quant"})
+    @mcp.tool(tags={"quant"}, annotations=READ_ONLY)
     async def quant_market_making_avellaneda_stoikov(
         mid: float = Field(
             default=0.5,
@@ -68,7 +69,7 @@ def register_quant_tools(mcp: FastMCP) -> None:
         except Exception:
             return {"error": "Operation failed"}
 
-    @mcp.tool(tags={"quant"})
+    @mcp.tool(tags={"quant"}, annotations=READ_ONLY)
     async def quant_market_making_glt_quotes(
         mid: float = Field(
             default=0.5,
@@ -96,7 +97,7 @@ def register_quant_tools(mcp: FastMCP) -> None:
         except Exception:
             return {"error": "Operation failed"}
 
-    @mcp.tool(tags={"quant"})
+    @mcp.tool(tags={"quant"}, annotations=READ_ONLY)
     async def quant_market_making_logit_quotes(
         p_mid: float = Field(
             default=0.5,
@@ -131,7 +132,7 @@ def register_quant_tools(mcp: FastMCP) -> None:
         except Exception:
             return {"error": "Operation failed"}
 
-    @mcp.tool(tags={"quant"})
+    @mcp.tool(tags={"quant"}, annotations=READ_ONLY)
     async def quant_market_making_glosten_milgrom_spread(
         alpha: float = Field(
             default=0.0,
@@ -156,7 +157,7 @@ def register_quant_tools(mcp: FastMCP) -> None:
         except Exception:
             return {"error": "Operation failed"}
 
-    @mcp.tool(tags={"quant"})
+    @mcp.tool(tags={"quant"}, annotations=READ_ONLY)
     async def quant_market_making_expected_pnl_rate(
         kappa: float = Field(default=1.0, description="Order-arrival decay (κ)."),
         a: float = Field(
@@ -193,7 +194,7 @@ def register_quant_tools(mcp: FastMCP) -> None:
         except Exception:
             return {"error": "Operation failed"}
 
-    @mcp.tool(tags={"quant"})
+    @mcp.tool(tags={"quant"}, annotations=READ_ONLY)
     async def quant_market_making_breakeven_alpha(
         p: float = Field(
             default=0.5,
@@ -220,7 +221,7 @@ def register_quant_tools(mcp: FastMCP) -> None:
         except Exception:
             return {"error": "Operation failed"}
 
-    @mcp.tool(tags={"quant"})
+    @mcp.tool(tags={"quant"}, annotations=READ_ONLY)
     async def quant_microstructure_ofi_series(
         ts_json: str = Field(
             default="[]", description="JSON list of event timestamps (ofi_series)."
@@ -264,7 +265,7 @@ def register_quant_tools(mcp: FastMCP) -> None:
         except Exception:
             return {"error": "Operation failed"}
 
-    @mcp.tool(tags={"quant"})
+    @mcp.tool(tags={"quant"}, annotations=READ_ONLY)
     async def quant_microstructure_microprice_series(
         bid_px_json: str = Field(
             default="[]", description="JSON list of bid prices (ofi/microprice)."
@@ -300,7 +301,7 @@ def register_quant_tools(mcp: FastMCP) -> None:
         except Exception:
             return {"error": "Operation failed"}
 
-    @mcp.tool(tags={"quant"})
+    @mcp.tool(tags={"quant"}, annotations=READ_ONLY)
     async def quant_microstructure_vpin_pm(
         buy_vol_json: str = Field(
             default="[]", description="JSON list of bucket buy volumes (vpin_pm)."
@@ -332,7 +333,7 @@ def register_quant_tools(mcp: FastMCP) -> None:
         except Exception:
             return {"error": "Operation failed"}
 
-    @mcp.tool(tags={"quant"})
+    @mcp.tool(tags={"quant"}, annotations=READ_ONLY)
     async def quant_microstructure_hawkes_mle(
         times_json: str = Field(
             default="[]",
@@ -360,7 +361,7 @@ def register_quant_tools(mcp: FastMCP) -> None:
         except Exception:
             return {"error": "Operation failed"}
 
-    @mcp.tool(tags={"quant"})
+    @mcp.tool(tags={"quant"}, annotations=READ_ONLY)
     async def quant_microstructure_hardiman_bouchaud(
         times_json: str = Field(
             default="[]",
@@ -392,7 +393,7 @@ def register_quant_tools(mcp: FastMCP) -> None:
         except Exception:
             return {"error": "Operation failed"}
 
-    @mcp.tool(tags={"quant"})
+    @mcp.tool(tags={"quant"}, annotations=READ_ONLY)
     async def quant_microstructure_queue_imbalance(
         bid_q_json: str = Field(
             default="[]",
@@ -430,7 +431,7 @@ def register_quant_tools(mcp: FastMCP) -> None:
         except Exception:
             return {"error": "Operation failed"}
 
-    @mcp.tool(tags={"quant"})
+    @mcp.tool(tags={"quant"}, annotations=READ_ONLY)
     async def quant_microstructure_realized_vol_tick(
         mid_json: str = Field(
             default="[]", description="JSON list of mid-prices (realized_vol_tick)."
@@ -458,7 +459,7 @@ def register_quant_tools(mcp: FastMCP) -> None:
         except Exception:
             return {"error": "Operation failed"}
 
-    @mcp.tool(tags={"quant"})
+    @mcp.tool(tags={"quant"}, annotations=READ_ONLY)
     async def quant_sizing_kelly_fraction(
         q: float = Field(
             default=0.5, description="Estimated win probability (kelly_fraction)."
@@ -485,7 +486,7 @@ def register_quant_tools(mcp: FastMCP) -> None:
         except Exception:
             return {"error": "Operation failed"}
 
-    @mcp.tool(tags={"quant"})
+    @mcp.tool(tags={"quant"}, annotations=READ_ONLY)
     async def quant_sizing_bayesian_kelly(
         c: float = Field(
             default=0.5,
@@ -517,7 +518,7 @@ def register_quant_tools(mcp: FastMCP) -> None:
         except Exception:
             return {"error": "Operation failed"}
 
-    @mcp.tool(tags={"quant"})
+    @mcp.tool(tags={"quant"}, annotations=READ_ONLY)
     async def quant_sizing_posterior_credible_interval(
         alpha: float = Field(
             default=1.0,
@@ -546,7 +547,7 @@ def register_quant_tools(mcp: FastMCP) -> None:
         except Exception:
             return {"error": "Operation failed"}
 
-    @mcp.tool(tags={"quant"})
+    @mcp.tool(tags={"quant"}, annotations=READ_ONLY)
     async def quant_sizing_empirical_kelly(
         p: float = Field(
             default=0.5, description="Win probability p (empirical_kelly)."
@@ -586,7 +587,7 @@ def register_quant_tools(mcp: FastMCP) -> None:
         except Exception:
             return {"error": "Operation failed"}
 
-    @mcp.tool(tags={"quant"})
+    @mcp.tool(tags={"quant"}, annotations=READ_ONLY)
     async def quant_validation_purged_cpcv(
         n_samples: int = Field(
             default=0, description="Number of samples (purged_cpcv)."
@@ -620,7 +621,7 @@ def register_quant_tools(mcp: FastMCP) -> None:
         except Exception:
             return {"error": "Operation failed"}
 
-    @mcp.tool(tags={"quant"})
+    @mcp.tool(tags={"quant"}, annotations=READ_ONLY)
     async def quant_validation_deflated_sharpe(
         observed_sr: float = Field(
             default=0.0, description="Observed Sharpe ratio (deflated_sharpe)."
@@ -653,7 +654,7 @@ def register_quant_tools(mcp: FastMCP) -> None:
         except Exception:
             return {"error": "Operation failed"}
 
-    @mcp.tool(tags={"quant"})
+    @mcp.tool(tags={"quant"}, annotations=READ_ONLY)
     async def quant_validation_probability_backtest_overfit(
         insample_json: str = Field(
             default="[]",
@@ -683,7 +684,7 @@ def register_quant_tools(mcp: FastMCP) -> None:
         except Exception:
             return {"error": "Operation failed"}
 
-    @mcp.tool(tags={"quant"})
+    @mcp.tool(tags={"quant"}, annotations=READ_ONLY)
     async def quant_validation_diebold_mariano(
         losses_a_json: str = Field(
             default="[]", description="JSON list of model-A losses (diebold_mariano)."
@@ -713,7 +714,7 @@ def register_quant_tools(mcp: FastMCP) -> None:
         except Exception:
             return {"error": "Operation failed"}
 
-    @mcp.tool(tags={"quant"})
+    @mcp.tool(tags={"quant"}, annotations=READ_ONLY)
     async def quant_validation_brier_score(
         forecasts_json: str = Field(
             default="[]",
@@ -743,7 +744,7 @@ def register_quant_tools(mcp: FastMCP) -> None:
         except Exception:
             return {"error": "Operation failed"}
 
-    @mcp.tool(tags={"quant"})
+    @mcp.tool(tags={"quant"}, annotations=READ_ONLY)
     async def quant_statespace_kalman_filter(
         observations_json: str = Field(
             default="[]",
@@ -791,7 +792,7 @@ def register_quant_tools(mcp: FastMCP) -> None:
         except Exception:
             return {"error": "Operation failed"}
 
-    @mcp.tool(tags={"quant"})
+    @mcp.tool(tags={"quant"}, annotations=READ_ONLY)
     async def quant_statespace_kalman_beta(
         q: float = Field(
             default=1e-5,
@@ -836,7 +837,7 @@ def register_quant_tools(mcp: FastMCP) -> None:
         except Exception:
             return {"error": "Operation failed"}
 
-    @mcp.tool(tags={"quant"})
+    @mcp.tool(tags={"quant"}, annotations=READ_ONLY)
     async def quant_statespace_kalman_volatility(
         p0: float = Field(
             default=1.0,
@@ -882,7 +883,7 @@ def register_quant_tools(mcp: FastMCP) -> None:
         except Exception:
             return {"error": "Operation failed"}
 
-    @mcp.tool(tags={"quant"})
+    @mcp.tool(tags={"quant"}, annotations=READ_ONLY)
     async def quant_statespace_adf_test(
         series_json: str = Field(
             default="[]",
@@ -904,7 +905,7 @@ def register_quant_tools(mcp: FastMCP) -> None:
         except Exception:
             return {"error": "Operation failed"}
 
-    @mcp.tool(tags={"quant"})
+    @mcp.tool(tags={"quant"}, annotations=READ_ONLY)
     async def quant_statespace_ou_calibrate(
         spread_json: str = Field(
             default="[]",
@@ -926,7 +927,7 @@ def register_quant_tools(mcp: FastMCP) -> None:
         except Exception:
             return {"error": "Operation failed"}
 
-    @mcp.tool(tags={"quant"})
+    @mcp.tool(tags={"quant"}, annotations=READ_ONLY)
     async def quant_statespace_ou_optimal_thresholds(
         theta: float = Field(
             default=0.0, description="OU mean-reversion speed (ou_optimal_thresholds)."
@@ -959,7 +960,7 @@ def register_quant_tools(mcp: FastMCP) -> None:
         except Exception:
             return {"error": "Operation failed"}
 
-    @mcp.tool(tags={"quant"})
+    @mcp.tool(tags={"quant"}, annotations=READ_ONLY)
     async def quant_statespace_markov_transition(
         states_json: str = Field(
             default="[]",
@@ -987,7 +988,7 @@ def register_quant_tools(mcp: FastMCP) -> None:
         except Exception:
             return {"error": "Operation failed"}
 
-    @mcp.tool(tags={"quant"})
+    @mcp.tool(tags={"quant"}, annotations=READ_ONLY)
     async def quant_signals_order_book_imbalance(
         v_bid_json: str = Field(
             default="[]",
@@ -1017,7 +1018,7 @@ def register_quant_tools(mcp: FastMCP) -> None:
         except Exception:
             return {"error": "Operation failed"}
 
-    @mcp.tool(tags={"quant"})
+    @mcp.tool(tags={"quant"}, annotations=READ_ONLY)
     async def quant_signals_information_ratio(
         ic: float = Field(
             default=0.0,
@@ -1042,7 +1043,7 @@ def register_quant_tools(mcp: FastMCP) -> None:
         except Exception:
             return {"error": "Operation failed"}
 
-    @mcp.tool(tags={"quant"})
+    @mcp.tool(tags={"quant"}, annotations=READ_ONLY)
     async def quant_signals_effective_independent_n(
         returns_matrix_json: str = Field(
             default="[]",
@@ -1070,7 +1071,7 @@ def register_quant_tools(mcp: FastMCP) -> None:
         except Exception:
             return {"error": "Operation failed"}
 
-    @mcp.tool(tags={"quant"})
+    @mcp.tool(tags={"quant"}, annotations=READ_ONLY)
     async def quant_signals_alpha_combination(
         returns_matrix_json: str = Field(
             default="[]",
@@ -1102,7 +1103,7 @@ def register_quant_tools(mcp: FastMCP) -> None:
         except Exception:
             return {"error": "Operation failed"}
 
-    @mcp.tool(tags={"quant"})
+    @mcp.tool(tags={"quant"}, annotations=READ_ONLY)
     async def quant_signals_convergence_gate(
         strengths_json: str = Field(
             default="[]",
@@ -1135,7 +1136,7 @@ def register_quant_tools(mcp: FastMCP) -> None:
         except Exception:
             return {"error": "Operation failed"}
 
-    @mcp.tool(tags={"quant"})
+    @mcp.tool(tags={"quant"}, annotations=READ_ONLY)
     async def quant_signals_spread_reversion(
         bid_px_json: str = Field(
             default="[]", description="JSON list of bid prices (spread_reversion)."
@@ -1170,6 +1171,7 @@ def register_quant_tools(mcp: FastMCP) -> None:
         tags={"quant"},
         annotations={
             "readOnlyHint": True,
+            "destructiveHint": False,
             "idempotentHint": True,
             "openWorldHint": False,
         },
@@ -1211,7 +1213,7 @@ def register_quant_tools(mcp: FastMCP) -> None:
         except Exception:
             return {"error": "Operation failed"}
 
-    @mcp.tool(tags={"quant"})
+    @mcp.tool(tags={"quant"}, annotations=READ_ONLY)
     async def quant_derivatives_implied_vol(
         f: float = Field(default=0.0, description="Forward / underlying price."),
         k: float = Field(default=0.0, description="Strike (implied_vol)."),
@@ -1245,7 +1247,7 @@ def register_quant_tools(mcp: FastMCP) -> None:
         except Exception:
             return {"error": "Operation failed"}
 
-    @mcp.tool(tags={"quant"})
+    @mcp.tool(tags={"quant"}, annotations=READ_ONLY)
     async def quant_derivatives_smile(
         f: float = Field(default=0.0, description="Forward / underlying price."),
         t: float = Field(default=0.0, description="Time to expiry in years."),
@@ -1292,7 +1294,7 @@ def register_quant_tools(mcp: FastMCP) -> None:
         except Exception:
             return {"error": "Operation failed"}
 
-    @mcp.tool(tags={"quant"})
+    @mcp.tool(tags={"quant"}, annotations=READ_ONLY)
     async def quant_derivatives_calibrate(
         f: float = Field(default=0.0, description="Forward / underlying price."),
         t: float = Field(default=0.0, description="Time to expiry in years."),
