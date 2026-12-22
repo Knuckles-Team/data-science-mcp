@@ -8,6 +8,38 @@ Owner: data-science-mcp. Cross-repo IDs: `MEDULLA-NETWORK-DESIGN-R004.2`.
 
 A caller trains a small network from a canonical description within a time, memory and epoch budget and exports it with a manifest of its structure. Every result carries a measured held-out accuracy and the digests that identify the weights. The connector proves nothing about the network: the design engine decides and records the result.
 
+## Overlap check
+
+No other fleet connector trains a network. `tunnel-manager` deploys and measures
+an artifact on a device, and the prover connector proves properties of one;
+neither produces weights.
+
+## Cross-connector use cases
+
+An export is named by its manifest and weights digests, which other connectors
+refer to.
+
+### CQ-1 Which exported networks did tunnel-manager deploy to a host that systems-manager reports hardware for?
+
+- Join keys: weights digest; machine key of kind host
+- OWL: the deployment names the exported artifact and its host
+- SHACL: an export carries exactly one weights digest and one manifest digest
+- UQL: SELECT ?h WHERE { ?h a :Host ; core:observes ?m }
+
+### CQ-2 Which training datasets of an exported network come from a postgres-mcp table or a documentdb-mcp collection?
+
+- Join keys: dataset digest
+- OWL: TrainingRun wasDerivedFrom DatasetVersion
+- SHACL: a training run names exactly one dataset version
+- UQL: SELECT ?r ?d WHERE { ?r a :TrainingRun ; prov:wasDerivedFrom ?d }
+
+### CQ-3 Which gitlab-api releases ship an export that langfuse-agent holds evaluations for?
+
+- Join keys: manifest digest; release identifier
+- OWL: the release refers to the export by its manifest digest
+- SHACL: a manifest digest identifies one export
+- UQL: SELECT ?r WHERE { ?r a :TrainingRun }
+
 ## Why a new spec
 
 The specs of this repository were read: `connector` holds the engine connection and the forecast rows, `connector-content` the packaged content and `data-platform-operations` the data platform rows. None covers training a small network from a description. The searches `git grep -n "network" -- specs` and `git grep -n "export" -- specs` found no owner. The trainers of `data_science_mcp/trainers/` serve language-model tasks, and `ml_engine.py` fits estimators; neither exports weights with a manifest.

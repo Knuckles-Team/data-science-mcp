@@ -8,6 +8,38 @@ Owner: data-science-mcp. Cross-repo IDs: `MEDULLA-DECISION-ENGINE-R910.1`, `MEDU
 
 A model or quant tool must run its compute in the graph engine. The connector must reach the engine with a signed request context.
 
+## Overlap check
+
+No other fleet connector trains, evaluates or forecasts with these models.
+`documentdb-mcp`, `postgres-mcp` and `vector-mcp` store and search records; they
+fit no model. The engine owns the compute that this connector calls.
+
+## Cross-connector use cases
+
+The connector's runs and datasets join other connectors' records through the
+dataset digest and the run name.
+
+### CQ-1 Which training runs used a dataset that was exported from a postgres-mcp table and recorded in a gitlab-api pipeline?
+
+- Join keys: dataset digest; pipeline identifier
+- OWL: TrainingRun wasDerivedFrom DatasetVersion
+- SHACL: a training run names exactly one dataset version
+- UQL: SELECT ?r ?d WHERE { ?r a :TrainingRun ; prov:wasDerivedFrom ?d }
+
+### CQ-2 Which dataset versions were curated from documents that documentdb-mcp holds and embeddings that vector-mcp indexes?
+
+- Join keys: record content digest
+- OWL: DatasetVersion wasDerivedFrom its parent datasets
+- SHACL: a dataset version carries its fingerprint
+- UQL: SELECT ?d ?p WHERE { ?d a :DatasetVersion ; prov:wasDerivedFrom ?p }
+
+### CQ-3 Which models tracked by langfuse-agent evaluations and released through gitlab-api came from a given dataset version?
+
+- Join keys: run name; release identifier
+- OWL: TrainingRun wasDerivedFrom DatasetVersion
+- SHACL: a run name is unique among the recorded runs
+- UQL: SELECT ?r WHERE { ?r a :TrainingRun ; prov:wasDerivedFrom ?d }
+
 ## Why a new spec
 
 The `specs/` tree held only the template and the index.
