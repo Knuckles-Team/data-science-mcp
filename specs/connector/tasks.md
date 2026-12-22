@@ -8,4 +8,9 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [x] T002 [US1] CONN-DATA-SCIENCE-MCP-R002 Engine audience from the deployment.
 - [ ] T003 [US1] CONN-DATA-SCIENCE-MCP-R003 Served tool uploads teacher scores.
 - [x] T004 [US1] CONN-DATA-SCIENCE-MCP-R004 Serve the scion-sdk 0.16 line: move the pin, relock, and bind the test.
-- [x] T005 [US1] CONN-DATA-SCIENCE-MCP-R015 Declare the effect of every tool. Bound: `tests/test_effects.py`.
+- [ ] T005 [US2] CONN-DATA-SCIENCE-MCP-R010 One `forecast` tool runs interchangeable models behind one contract.
+- [ ] T006 [US2] CONN-DATA-SCIENCE-MCP-R011 A rolling-origin backtest has no look-ahead.
+- [ ] T007 [US2] CONN-DATA-SCIENCE-MCP-R012 Weights load only by pinned digest and carry their licence.
+- [ ] T008 [US2] CONN-DATA-SCIENCE-MCP-R013 The engine chooses the model, and the connector falls back to seasonal naive.
+- [ ] T009 [US2] CONN-DATA-SCIENCE-MCP-R014 A tool stores results as forecast records through the engine.
+- [x] T010 [US1] CONN-DATA-SCIENCE-MCP-R015 Declare the effect of every tool. Bound: `tests/test_effects.py`.

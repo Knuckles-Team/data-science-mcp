@@ -2,7 +2,7 @@
 
 Part: conn.data.data-science-mcp — data-science-mcp
 
-Owner: data-science-mcp. Cross-repo IDs: none.
+Owner: data-science-mcp. Cross-repo IDs: `MEDULLA-DECISION-ENGINE-R910.1`, `MEDULLA-DECISION-ENGINE-R910.5`, `MEDULLA-DECISION-ENGINE-R910.8`.
 
 ## Purpose and user stories
 
@@ -42,6 +42,18 @@ A model or quant tool must run its compute in the graph engine. The connector mu
 2. **Given** the connector is configured, **When** the behaviour of row `CONN-DATA-SCIENCE-MCP-R002` (engine audience from the deployment) is exercised, **Then** `tests/test_engine_audience.py` must show: the signed context carries the configured audience. Test: `tests/test_engine_audience.py::test_signed_context_carries_the_configured_audience`.
 3. **Given** the connector is configured, **When** the behaviour of row `CONN-DATA-SCIENCE-MCP-R003` (served tool uploads teacher scores) is exercised, **Then** served tool uploads teacher scores.
 
+### User Story 2 - Forecast a series with the model that has earned it (Priority: P2)
+
+A person or agent needs a forecast of a measured series. The connector runs the baselines and, where the engine allows it, a pretrained model, and returns quantiles with the identity of each model.
+
+**Acceptance Scenarios**:
+
+1. **Given** a batch of series, **When** the client calls `forecast`, **Then** each series returns a monotone quantile matrix for each model with its digest and licence (`CONN-DATA-SCIENCE-MCP-R010`).
+2. **Given** a series, **When** the client calls `forecast_backtest`, **Then** no origin uses a later value (`CONN-DATA-SCIENCE-MCP-R011`).
+3. **Given** non-commercial weights, **When** the declared use is commercial, **Then** the model is refused before any file is read (`CONN-DATA-SCIENCE-MCP-R012`).
+4. **Given** the engine is absent, **When** the client asks for `auto`, **Then** the seasonal naive result returns (`CONN-DATA-SCIENCE-MCP-R013`).
+5. **Given** results of a forecast, **When** the client calls `forecast_store`, **Then** each result is stored as one record or refused with its code (`CONN-DATA-SCIENCE-MCP-R014`).
+
 ### Edge Cases
 
 - If `CONN-DATA-SCIENCE-MCP-R001` is not met, its proving test fails: signed engine compute connection.
@@ -54,11 +66,21 @@ A model or quant tool must run its compute in the graph engine. The connector mu
 - **FR-002**: Engine audience from the deployment. Rows: `CONN-DATA-SCIENCE-MCP-R002`.
 - **FR-003**: Served tool uploads teacher scores. Rows: `CONN-DATA-SCIENCE-MCP-R003`.
 
+- **FR-004**: One forecast tool with interchangeable models. Rows: `CONN-DATA-SCIENCE-MCP-R010`.
+- **FR-005**: Rolling-origin backtest without look-ahead. Rows: `CONN-DATA-SCIENCE-MCP-R011`.
+- **FR-006**: Weights by pinned digest with a licence. Rows: `CONN-DATA-SCIENCE-MCP-R012`.
+- **FR-007**: Engine choice with a seasonal naive fallback. Rows: `CONN-DATA-SCIENCE-MCP-R013`.
+- **FR-008**: Results stored as records. Rows: `CONN-DATA-SCIENCE-MCP-R014`.
+
 ## Success Criteria
 
 - **SC-001**: `tests/test_engine_connection.py` must show: the adapter receives the compute scopes, the client is returned, and an unconfigured engine is probed once and logged by error type only. Rows: `CONN-DATA-SCIENCE-MCP-R001`.
 - **SC-002**: `tests/test_engine_audience.py` must show: the signed context carries the configured audience. Rows: `CONN-DATA-SCIENCE-MCP-R002`.
 - **SC-003**: Served tool uploads teacher scores. Rows: `CONN-DATA-SCIENCE-MCP-R003`.
+
+- **SC-004**: Every forecast result names its model, weights digest and licence. Rows: `CONN-DATA-SCIENCE-MCP-R010`, `CONN-DATA-SCIENCE-MCP-R012`.
+- **SC-005**: Changing a later value never changes an earlier origin. Rows: `CONN-DATA-SCIENCE-MCP-R011`.
+- **SC-006**: A model the engine did not choose does not run under `auto`. Rows: `CONN-DATA-SCIENCE-MCP-R013`.
 
 ## Assumptions
 
@@ -72,3 +94,8 @@ A model or quant tool must run its compute in the graph engine. The connector mu
 | FR-001 | `CONN-DATA-SCIENCE-MCP-R001` | [plan.md](plan.md) | T-001 | [test-spec.md](test-spec.md) |
 | FR-002 | `CONN-DATA-SCIENCE-MCP-R002` | [plan.md](plan.md) | T-002 | [test-spec.md](test-spec.md) |
 | FR-003 | `CONN-DATA-SCIENCE-MCP-R003` | [plan.md](plan.md) | T-003 | [test-spec.md](test-spec.md) |
+| FR-004 | `CONN-DATA-SCIENCE-MCP-R010` | [plan.md](plan.md) | T-004 | [test-spec.md](test-spec.md) |
+| FR-005 | `CONN-DATA-SCIENCE-MCP-R011` | [plan.md](plan.md) | T-005 | [test-spec.md](test-spec.md) |
+| FR-006 | `CONN-DATA-SCIENCE-MCP-R012` | [plan.md](plan.md) | T-006 | [test-spec.md](test-spec.md) |
+| FR-007 | `CONN-DATA-SCIENCE-MCP-R013` | [plan.md](plan.md) | T-007 | [test-spec.md](test-spec.md) |
+| FR-008 | `CONN-DATA-SCIENCE-MCP-R014` | [plan.md](plan.md) | T-008 | [test-spec.md](test-spec.md) |
