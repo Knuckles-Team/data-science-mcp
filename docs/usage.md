@@ -55,8 +55,9 @@ print(engine.ranked_models())
 Load a CSV instead of a sample dataset:
 
 ```python
-engine.load_dataset("/path/to/data.csv", target_column="price")
-engine.describe_dataset("/path/to/data.csv")
+# The CSV lives under DATA_SCIENCE_DATA_ROOT.
+engine.load_dataset("data.csv", target_column="price")
+engine.describe_dataset("data.csv")
 ```
 
 Supported estimators route automatically to the engine: `linearregression`, `ridge`,

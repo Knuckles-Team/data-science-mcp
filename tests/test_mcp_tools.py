@@ -35,7 +35,7 @@ def test_ml_engine_singleton():
     assert engine1 is engine2
 
 
-def test_ml_engine_load_dataset(require_sklearn):
+def test_ml_engine_load_dataset(require_sklearn, monkeypatch):
     """Test loading built-in sample datasets (optional sklearn) and CSV files."""
     engine = MLEngine()
 
@@ -73,6 +73,7 @@ def test_ml_engine_load_dataset(require_sklearn):
         ]:
             tmp.write(f"{a},{b},{c}\n")
         tmp_name = tmp.name
+    monkeypatch.setenv("DATA_SCIENCE_DATA_ROOT", os.path.dirname(tmp_name))
 
     try:
         # Load custom CSV (auto-resolve last column as target)

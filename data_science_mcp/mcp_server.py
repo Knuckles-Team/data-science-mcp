@@ -485,14 +485,8 @@ def register_data_management_tools(mcp: FastMCP) -> None:
         """Load and parse a dataset by name or CSV file path."""
         if ctx:
             await ctx.info("Loading configured dataset...")
-        try:
-            from data_science_mcp.path_policy import authorized_dataset_source
-
-            source_path = authorized_dataset_source(name)
-        except ValueError:
-            return {"error": "CSV path is outside the configured data root"}
         engine = MLEngine()
-        return engine.load_dataset(name, target_column, source_path=source_path)
+        return engine.load_dataset(name, target_column)
 
     @mcp.tool(tags={"data-management"}, annotations=READ_ONLY)
     async def describe_dataset(

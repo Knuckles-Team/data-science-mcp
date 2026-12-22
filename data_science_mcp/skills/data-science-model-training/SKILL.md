@@ -62,7 +62,7 @@ for CSV datasets.
 ## Tools & actions
 | Tool | Purpose |
 |------|---------|
-| `load_dataset` | Load a built-in sample name or a `.csv` path (with `target_column`) |
+| `load_dataset` | Load a built-in sample name or a `.csv` under `DATA_SCIENCE_DATA_ROOT` (with `target_column`) |
 | `describe_dataset` | Summary stats / schema of a loaded dataset |
 | `split_dataset` | Deterministic train/validation/test partitions |
 | `fit_model` | Fit `model_class` on `dataset_name`, return metrics + `model_id` |
@@ -83,8 +83,8 @@ for CSV datasets.
 ## Recipes
 Load a CSV dataset and fit a Ridge model:
 ```text
-load_dataset(name="/data/housing.csv", target_column="price")
-fit_model(model_class="Ridge", dataset_name="/data/housing.csv",
+load_dataset(name="housing.csv", target_column="price")
+fit_model(model_class="Ridge", dataset_name="housing.csv",
           hyperparameters_json="{\"alpha\": 1.0}", test_size=0.2)
 ```
 Cross-validate before committing to hyperparameters:

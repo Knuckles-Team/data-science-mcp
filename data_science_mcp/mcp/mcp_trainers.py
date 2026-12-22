@@ -19,6 +19,7 @@ from fastmcp import FastMCP
 from scion_sdk.mcp.destructive import destructive_operation
 
 from data_science_mcp.effects import DESTRUCTIVE
+from data_science_mcp.path_policy import DataPathError, confine_options
 
 
 def _has_torch() -> bool:
@@ -78,6 +79,7 @@ def register_trainer_tools(mcp: FastMCP) -> None:
             "run_name",
             "kg_log",
         }
+        options = confine_options(options)
         config = TrainConfig(**{k: v for k, v in options.items() if k in cfg_keys})
         trainer = get_trainer(kind, config)
         plan = trainer.plan(dataset)
@@ -214,6 +216,8 @@ def register_trainer_tools(mcp: FastMCP) -> None:
                     "merged": {k: v.tolist() for k, v in merged.items()},
                 }
             )
+        except DataPathError:
+            raise
         except json.JSONDecodeError as e:
             return json.dumps({"error": f"invalid json: {type(e).__name__}"})
         except Exception:  # defensive
@@ -261,7 +265,7 @@ def register_trainer_tools(mcp: FastMCP) -> None:
             )
 
             corpus = json.loads(corpus_json or "[]")
-            opts = json.loads(options_json or "{}")
+            opts = confine_options(json.loads(options_json or "{}"))
             spec_keys = {
                 "vocab_size",
                 "min_frequency",
@@ -296,6 +300,8 @@ def register_trainer_tools(mcp: FastMCP) -> None:
                     "vocab_size": len(tok),
                 }
             )
+        except DataPathError:
+            raise
         except json.JSONDecodeError as e:
             return json.dumps({"error": f"invalid json: {type(e).__name__}"})
         except Exception:  # defensive
@@ -350,6 +356,7 @@ def _run_pretrain(kind: str, dataset: list, options: dict) -> dict[str, Any]:
         "intermediate_size",
         "max_position_embeddings",
     }
+    options = confine_options(options)
     config = TrainConfig(**{k: v for k, v in options.items() if k in cfg_keys})
     spec_opts = options.get("spec", {})
     spec = PretrainSpec(**{k: v for k, v in spec_opts.items() if k in spec_keys})
@@ -382,6 +389,8 @@ def _dispatch(kind: str, dataset_json: str, options_json: str, runner) -> str:
         if not isinstance(dataset, list):
             return json.dumps({"error": "dataset_json must be a JSON list"})
         return json.dumps(runner(kind, dataset, options))
+    except DataPathError:
+        raise
     except json.JSONDecodeError as e:
         return json.dumps({"error": f"invalid json: {type(e).__name__}"})
     except Exception:  # defensive

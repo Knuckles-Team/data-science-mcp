@@ -20,6 +20,8 @@ import os
 import uuid
 from typing import Any, ClassVar, Self
 
+from data_science_mcp.path_policy import authorized_dataset_source
+
 logger = logging.getLogger(__name__)
 
 # Models the engine can fit. Keys are normalized (lowercase, alphanumerics only).
@@ -250,26 +252,24 @@ class MLEngine:
         self,
         name: str,
         target_column: str = "",
-        *,
-        source_path: str | None = None,
     ) -> dict[str, Any]:
         """Load a dataset by name or file path.
 
         Args:
             name: Built-in sample name ('california', 'diabetes', 'iris', 'wine',
                 'breast_cancer', 'digits') — requires the optional ``[datasets]``
-                extra (scikit-learn) — or a ``.csv`` file path.
+                extra (scikit-learn) — or a ``.csv`` file under the data root.
             target_column: Target column name (for CSV files).
-            source_path: Pre-authorized CSV path. MCP callers use this to keep
-                the public dataset name separate from the confined filesystem path.
 
         Returns:
             Dict with dataset summary: shape, features, target, description.
 
         Raises:
+            DataPathError: a ``.csv`` name points outside the data root.
             MissingExtraError: a built-in sample was requested but scikit-learn
                 (the ``[datasets]`` extra) is not installed.
         """
+        csv_path = authorized_dataset_source(name)
         if name.lower() in _SKLEARN_SAMPLE_DATASETS:
             try:
                 importlib.import_module("sklearn.datasets")
@@ -282,8 +282,6 @@ class MLEngine:
             data: dict[str, Any] = {}
 
             sklearn_datasets = _SKLEARN_SAMPLE_DATASETS
-            csv_path = source_path or name
-
             if name.lower() in sklearn_datasets:
                 from sklearn import datasets as sk_datasets
 
@@ -304,9 +302,7 @@ class MLEngine:
                     else "target",
                     "description": getattr(bunch, "DESCR", "")[:200],
                 }
-            elif source_path is not None and not csv_path.lower().endswith(".csv"):
-                return {"error": "Only CSV dataset files are supported"}
-            elif csv_path.lower().endswith(".csv"):
+            elif csv_path is not None:
                 # Fast path: polars when available; otherwise stdlib csv + numpy,
                 # so numeric CSV loading still works without the polars wheel
                 # (which core-dumps on CPUs lacking its SIMD baseline).
