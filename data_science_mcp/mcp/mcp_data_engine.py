@@ -15,6 +15,10 @@ from pathlib import Path
 from typing import Any
 
 from fastmcp import FastMCP
+from scion_sdk.mcp.destructive import destructive_operation
+
+from data_science_mcp.effects import DESTRUCTIVE, READ_ONLY
+from data_science_mcp.read_models import DecontaminatedCorpus, DedupedCorpus
 
 _TOKENIZER_REPOSITORY_RE = re.compile(
     r"[A-Za-z0-9][A-Za-z0-9._-]*(?:/[A-Za-z0-9][A-Za-z0-9._-]*)?"
@@ -33,8 +37,10 @@ _ALLOWED_TOKEN_DTYPES = frozenset({"int32", "int64", "uint16", "uint32"})
 def register_data_engine_tools(mcp: FastMCP) -> None:
     """Register the corpus-curation tools (tag ``data-engine``)."""
 
-    @mcp.tool(tags={"data-engine"})
-    def dedup_corpus(records_json: str = "[]", options_json: str = "{}") -> str:
+    @mcp.tool(tags={"data-engine"}, annotations=READ_ONLY)
+    def dedup_corpus(
+        records_json: str = "[]", options_json: str = "{}"
+    ) -> DedupedCorpus:
         """Remove exact + near-duplicate records (CONCEPT:DS-AHE.trainer.data-engine).
 
         Args:
@@ -44,12 +50,12 @@ def register_data_engine_tools(mcp: FastMCP) -> None:
         Returns:
             JSON ``{kept, removed:{exact,near}, n_in, n_out}``.
         """
-        return _json(lambda: _dedup(records_json, options_json))
+        return _result(lambda: _dedup(records_json, options_json))
 
-    @mcp.tool(tags={"data-engine"})
+    @mcp.tool(tags={"data-engine"}, annotations=READ_ONLY)
     def decontaminate_corpus(
         records_json: str = "[]", eval_texts_json: str = "[]", options_json: str = "{}"
-    ) -> str:
+    ) -> DecontaminatedCorpus:
         """Drop training records that leak held-out eval examples (CONCEPT:DS-AHE.trainer.data-engine).
 
         Args:
@@ -67,9 +73,10 @@ def register_data_engine_tools(mcp: FastMCP) -> None:
                 recs, ev, **_pick(opts, {"text_key", "threshold", "use_engine"})
             )
 
-        return _json(_go)
+        return _result(_go)
 
-    @mcp.tool(tags={"data-engine"})
+    @mcp.tool(tags={"data-engine"}, annotations=DESTRUCTIVE)
+    @destructive_operation
     def curate_corpus(
         records_json: str = "[]", eval_texts_json: str = "[]", options_json: str = "{}"
     ) -> str:
@@ -128,7 +135,8 @@ def register_data_engine_tools(mcp: FastMCP) -> None:
 
         return _json(_go)
 
-    @mcp.tool(tags={"data-engine"})
+    @mcp.tool(tags={"data-engine"}, annotations=DESTRUCTIVE)
+    @destructive_operation
     def prepare_pretrain_data(
         corpus_spec_json: str, out_path: str, options_json: str = "{}"
     ) -> str:
@@ -320,7 +328,8 @@ def register_data_engine_tools(mcp: FastMCP) -> None:
 
         return _json(_go)
 
-    @mcp.tool(tags={"data-engine"})
+    @mcp.tool(tags={"data-engine"}, annotations=DESTRUCTIVE)
+    @destructive_operation
     def dataset_lineage(
         name: str, version: str = "v1", options_json: str = "{}"
     ) -> str:
@@ -368,13 +377,18 @@ def _counts(stage: dict[str, Any] | None) -> dict[str, Any] | None:
     return {k: stage[k] for k in ("n_in", "n_out", "n_removed") if k in stage}
 
 
-def _json(fn) -> str:
+def _result(fn) -> Any:
+    """The tool's result, or the reason it failed."""
     try:
-        return json.dumps(fn())
+        return fn()
     except json.JSONDecodeError as e:
-        return json.dumps({"error": f"invalid json: {type(e).__name__}"})
+        return {"error": f"invalid json: {type(e).__name__}"}
     except Exception:  # defensive
-        return json.dumps({"error": "Operation failed"})
+        return {"error": "Operation failed"}
+
+
+def _json(fn) -> str:
+    return json.dumps(_result(fn))
 
 
 __all__ = ["register_data_engine_tools"]

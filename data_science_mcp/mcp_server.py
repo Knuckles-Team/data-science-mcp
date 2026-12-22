@@ -23,6 +23,9 @@ import logging
 
 from fastmcp import Context, FastMCP
 from pydantic import Field
+from scion_sdk.mcp.destructive import destructive_operation
+
+from data_science_mcp.effects import DESTRUCTIVE, READ_ONLY
 
 # Redirect logging to stderr to prevent MCP stdout corruption
 logger = logging.getLogger("MCP_Server")
@@ -46,7 +49,8 @@ _graded_responses = {}  # In-memory store for interpretability tests and grades
 
 
 def register_model_training_tools(mcp: FastMCP) -> None:
-    @mcp.tool(tags={"model-training"})
+    @mcp.tool(tags={"model-training"}, annotations=DESTRUCTIVE)
+    @destructive_operation
     async def fit_model(
         model_class: str = Field(
             description="Model class name (e.g., 'LinearRegression', 'Ridge', 'RandomForest')"
@@ -80,7 +84,7 @@ def register_model_training_tools(mcp: FastMCP) -> None:
             test_size=test_size,
         )
 
-    @mcp.tool(tags={"model-training"})
+    @mcp.tool(tags={"model-training"}, annotations=READ_ONLY)
     async def predict(
         model_id: str = Field(description="ID of a fitted model"),
         inputs_json: str = Field(
@@ -105,7 +109,7 @@ def register_model_training_tools(mcp: FastMCP) -> None:
         except Exception:
             return {"error": "Operation failed"}
 
-    @mcp.tool(tags={"model-training"})
+    @mcp.tool(tags={"model-training"}, annotations=READ_ONLY)
     async def evaluate_model(
         model_id: str = Field(description="ID of a fitted model"),
         dataset_name: str = Field(description="Name of the dataset to evaluate on"),
@@ -124,7 +128,7 @@ def register_model_training_tools(mcp: FastMCP) -> None:
         engine = MLEngine()
         return engine.evaluate(model_id, dataset_name, split)
 
-    @mcp.tool(tags={"model-training"})
+    @mcp.tool(tags={"model-training"}, annotations=READ_ONLY)
     async def cross_validate(
         model_class: str = Field(description="Model class name"),
         dataset_name: str = Field(description="Name of the dataset"),
@@ -156,7 +160,8 @@ def register_model_training_tools(mcp: FastMCP) -> None:
 
 
 def register_model_evolution_tools(mcp: FastMCP) -> None:
-    @mcp.tool(tags={"model-evolution"})
+    @mcp.tool(tags={"model-evolution"}, annotations=DESTRUCTIVE)
+    @destructive_operation
     async def evolve_model_class(
         model_class: str = Field(
             description="Model class name (e.g. 'Ridge', 'DecisionTree')"
@@ -204,7 +209,7 @@ def register_model_evolution_tools(mcp: FastMCP) -> None:
             "pareto_frontier": frontier,
         }
 
-    @mcp.tool(tags={"model-evolution"})
+    @mcp.tool(tags={"model-evolution"}, annotations=READ_ONLY)
     async def list_training_runs(
         dataset_version: str | None = Field(
             default=None, description="Only runs trained on this dataset version"
@@ -217,7 +222,7 @@ def register_model_evolution_tools(mcp: FastMCP) -> None:
         runs = recorded_runs(dataset_version)
         return {"runs": runs, "count": len(runs)}
 
-    @mcp.tool(tags={"model-evolution"})
+    @mcp.tool(tags={"model-evolution"}, annotations=READ_ONLY)
     async def rank_models(
         ctx: Context | None = Field(
             default=None, description="MCP context for progress reporting"
@@ -229,7 +234,7 @@ def register_model_evolution_tools(mcp: FastMCP) -> None:
         engine = MLEngine()
         return {"ranked_models": engine.ranked_models()}
 
-    @mcp.tool(tags={"model-evolution"})
+    @mcp.tool(tags={"model-evolution"}, annotations=READ_ONLY)
     async def get_pareto_frontier(
         ctx: Context | None = Field(
             default=None, description="MCP context for progress reporting"
@@ -260,7 +265,7 @@ def register_model_evolution_tools(mcp: FastMCP) -> None:
 
 
 def register_interpretability_tools(mcp: FastMCP) -> None:
-    @mcp.tool(tags={"interpretability"})
+    @mcp.tool(tags={"interpretability"}, annotations=READ_ONLY)
     async def interpretability_reference(
         model_id: str = Field(description="ID of a fitted model"),
         ctx: Context | None = Field(
@@ -275,7 +280,7 @@ def register_interpretability_tools(mcp: FastMCP) -> None:
             raise ValueError(f"Unknown model_id: {model_id}")
         return reference
 
-    @mcp.tool(tags={"interpretability"})
+    @mcp.tool(tags={"interpretability"}, annotations=READ_ONLY)
     async def generate_interpretability_tests(
         model_id: str = Field(description="ID of a fitted model to generate tests for"),
         ctx: Context | None = Field(
@@ -334,7 +339,8 @@ def register_interpretability_tools(mcp: FastMCP) -> None:
 
         return {"model_id": model_id, "tests": tests}
 
-    @mcp.tool(tags={"interpretability"})
+    @mcp.tool(tags={"interpretability"}, annotations=DESTRUCTIVE)
+    @destructive_operation
     async def grade_response(
         test_id: str = Field(description="ID of the interpretability test"),
         response: str = Field(description="Answer response to grade"),
@@ -376,7 +382,8 @@ def register_interpretability_tools(mcp: FastMCP) -> None:
         _graded_responses[test_id] = result
         return result
 
-    @mcp.tool(tags={"interpretability"})
+    @mcp.tool(tags={"interpretability"}, annotations=DESTRUCTIVE)
+    @destructive_operation
     async def run_interpretability_suite(
         model_id: str = Field(description="ID of the fitted model"),
         answers_json: str = Field(
@@ -460,7 +467,8 @@ def register_interpretability_tools(mcp: FastMCP) -> None:
 
 
 def register_data_management_tools(mcp: FastMCP) -> None:
-    @mcp.tool(tags={"data-management"})
+    @mcp.tool(tags={"data-management"}, annotations=DESTRUCTIVE)
+    @destructive_operation
     async def load_dataset(
         name: str = Field(
             description=(
@@ -486,7 +494,7 @@ def register_data_management_tools(mcp: FastMCP) -> None:
         engine = MLEngine()
         return engine.load_dataset(name, target_column, source_path=source_path)
 
-    @mcp.tool(tags={"data-management"})
+    @mcp.tool(tags={"data-management"}, annotations=READ_ONLY)
     async def describe_dataset(
         name: str = Field(description="Name of the loaded dataset to describe"),
         ctx: Context | None = Field(
@@ -499,7 +507,7 @@ def register_data_management_tools(mcp: FastMCP) -> None:
         engine = MLEngine()
         return engine.describe_dataset(name)
 
-    @mcp.tool(tags={"data-management"})
+    @mcp.tool(tags={"data-management"}, annotations=READ_ONLY)
     async def split_dataset(
         name: str = Field(description="Name of the loaded dataset to split"),
         test_size: float = Field(

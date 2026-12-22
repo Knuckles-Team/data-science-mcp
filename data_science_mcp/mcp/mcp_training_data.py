@@ -13,15 +13,17 @@ from fastmcp import FastMCP
 
 from data_science_mcp import search_task_corpus as sc
 from data_science_mcp import training_data as td
+from data_science_mcp.effects import READ_ONLY
+from data_science_mcp.read_models import Reward, TrainingDataset
 
 
 def register_training_data_tools(mcp: FastMCP) -> None:
     """Register the training-data tools (tag ``model-training``)."""
 
-    @mcp.tool(tags={"model-training"})
+    @mcp.tool(tags={"model-training"}, annotations=READ_ONLY)
     def build_training_dataset(
         kind: str, items_json: str = "[]", options_json: str = "{}"
-    ) -> str:
+    ) -> TrainingDataset:
         """Build an SFT/DPO/GRPO training corpus from traces (CONCEPT:AU-AHE.evaluation.adaptive-reasoning-effort).
 
         Args:
@@ -41,7 +43,7 @@ def register_training_data_tools(mcp: FastMCP) -> None:
             items = json.loads(items_json or "[]")
             options = json.loads(options_json or "{}")
             if not isinstance(items, list):
-                return json.dumps({"error": "items_json must be a JSON list"})
+                return {"error": "items_json must be a JSON list"}
             if kind == "filter_difficulty":
                 result: Any = td.filter_by_difficulty(
                     items,
@@ -57,17 +59,17 @@ def register_training_data_tools(mcp: FastMCP) -> None:
             elif kind == "search_grpo":
                 result = sc.rollouts_to_grpo(items, weights=options.get("weights"))
             else:
-                return json.dumps({"error": f"unknown kind: {kind}"})
-            return json.dumps({"kind": kind, "count": len(result), "records": result})
+                return {"error": f"unknown kind: {kind}"}
+            return {"kind": kind, "count": len(result), "records": result}
         except json.JSONDecodeError as e:
-            return json.dumps({"error": f"invalid json: {type(e).__name__}"})
+            return {"error": f"invalid json: {type(e).__name__}"}
         except Exception:  # defensive
-            return json.dumps({"error": "Operation failed"})
+            return {"error": "Operation failed"}
 
-    @mcp.tool(tags={"model-training"})
+    @mcp.tool(tags={"model-training"}, annotations=READ_ONLY)
     def compose_reward(
         components_json: str, weights_json: str, conditions_json: str = "{}"
-    ) -> str:
+    ) -> Reward:
         """Composite, conditionally-gated reward score (CONCEPT:AU-AHE.evaluation.adaptive-reasoning-effort).
 
         Args:
@@ -83,10 +85,10 @@ def register_training_data_tools(mcp: FastMCP) -> None:
             components = json.loads(components_json)
             weights = json.loads(weights_json)
             conditions = json.loads(conditions_json or "{}")
-            return json.dumps(
-                {"reward": td.score_reward(components, weights, conditions=conditions)}
-            )
+            return {
+                "reward": td.score_reward(components, weights, conditions=conditions)
+            }
         except json.JSONDecodeError as e:
-            return json.dumps({"error": f"invalid json: {type(e).__name__}"})
+            return {"error": f"invalid json: {type(e).__name__}"}
         except Exception:  # defensive
-            return json.dumps({"error": "Operation failed"})
+            return {"error": "Operation failed"}

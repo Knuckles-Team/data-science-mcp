@@ -8,3 +8,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [x] T002 [US1] CONN-DATA-SCIENCE-MCP-R002 Engine audience from the deployment.
 - [ ] T003 [US1] CONN-DATA-SCIENCE-MCP-R003 Served tool uploads teacher scores.
 - [x] T004 [US1] CONN-DATA-SCIENCE-MCP-R004 Serve the scion-sdk 0.16 line: move the pin, relock, and bind the test.
+- [x] T005 [US1] CONN-DATA-SCIENCE-MCP-R015 Declare the effect of every tool. Bound: `tests/test_effects.py`.
