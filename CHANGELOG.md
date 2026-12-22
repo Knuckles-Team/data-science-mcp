@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- The kernel sandbox no longer loads the whole connector in each of its
+  interpreters, so a candidate on a slower host is not timed out while the
+  sandbox is still starting. The limits are unchanged.
+
 ### Security
 - Every file path a tool takes (datasets, corpora, local models, checkpoints and
   outputs) is resolved under `DATA_SCIENCE_DATA_ROOT` by one loader, and a path
