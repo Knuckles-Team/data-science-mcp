@@ -16,3 +16,8 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [x] T010 [US1] CONN-DATA-SCIENCE-MCP-R015 Declare the effect of every tool. Bound: `tests/test_effects.py`.
 - [x] T011 [US1] CONN-DATA-SCIENCE-MCP-R016 Confine every tool path to the data root. Bound: `tests/test_data_root_paths.py`.
 - [x] T012 [US1] CONN-DATA-SCIENCE-MCP-R017 Build the connector on first access so the sandbox loads no tool module. Bound: `tests/test_sandbox_startup.py`.
+- [ ] T013 [US1] CONN-DATA-SCIENCE-MCP-R018 Start the limits at readiness.
+  - Files: `data_science_mcp/kernels/_worker.py`, `data_science_mcp/kernels/_runner.py`, new: `tests/kernels/test_verifier_deadlines.py`.
+  - Outcome: The test must delay the start, hang in the load, hang in a call, never report, and forge a report.
+  - Refusal triggers: n/a: the row states no refusal.
+  - Accept: `pytest tests/kernels/test_verifier_deadlines.py::test_a_slow_start_does_not_count_against_the_kernel -q`.

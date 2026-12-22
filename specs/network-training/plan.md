@@ -67,3 +67,4 @@ The repository pre-commit hooks apply: `ruff-format`, `connector-standard`, `sec
 ## Cross-repo seams
 
 - Training and export are called by the design engine through arbora: [network-training.md](contracts/network-training.md) (providers `CONN-DATA-SCIENCE-MCP-NETWORK-TRAINING-R001` and `CONN-DATA-SCIENCE-MCP-NETWORK-TRAINING-R002`, consumer `MEDULLA-NETWORK-DESIGN-R004.2`).
+- Seam: capability class for a built-in agent: `ARBORA-BUILTIN-R081`. Contract: [arbora-capability-class.md](contracts/arbora-capability-class.md).
