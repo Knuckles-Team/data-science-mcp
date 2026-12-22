@@ -14,3 +14,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [ ] T008 [US2] CONN-DATA-SCIENCE-MCP-R013 The engine chooses the model, and the connector falls back to seasonal naive.
 - [ ] T009 [US2] CONN-DATA-SCIENCE-MCP-R014 A tool stores results as forecast records through the engine.
 - [x] T010 [US1] CONN-DATA-SCIENCE-MCP-R015 Declare the effect of every tool. Bound: `tests/test_effects.py`.
+- [x] T011 [US1] CONN-DATA-SCIENCE-MCP-R016 Confine every tool path to the data root. Bound: `tests/test_data_root_paths.py`.

@@ -420,7 +420,7 @@ Built directly upon the enterprise-ready [`scion-sdk`](https://github.com/Knuckl
 | `DATA_SCIENCE_MCP_TOKEN` | secret-injected |  |
 | `TLS_PROFILE` | `private-pki` | TLS verification is mandatory. Select a named runtime profile from AgentConfig. |
 | `TLS_PROFILES_REF` | `secret://runtime/tls-profiles` |  |
-| `DATA_SCIENCE_DATA_ROOT` | — | Root for MCP-triggered local corpus reads and tokenized-data writes. |
+| `DATA_SCIENCE_DATA_ROOT` | — | The one directory tools read from and write into: datasets, corpora, local models, checkpoints and outputs. |
 | `DATA_SCIENCE_KERNEL_SANDBOX_IMAGE` | `registry.example/image@sha256:<digest>` | Generated kernels are default-deny unless an isolated runner is configured. |
 | `DATA_SCIENCE_KERNEL_CONTAINER_RUNTIME` | `docker` |  |
 | `DATA_SCIENCE_KERNEL_SANDBOX_COMMAND` | — | Alternatively, configure an externally managed sandbox as a JSON argv array; it must enforce its own network, filesystem, process, memory, and CPU isolation and include both {candidate} and {task} placeholders. |

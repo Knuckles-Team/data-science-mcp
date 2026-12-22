@@ -10,17 +10,22 @@ All tools take/return JSON strings (parallel to :mod:`mcp_trainers`).
 """
 
 import json
+import os
 import re
-from pathlib import Path
 from typing import Any
 
 from fastmcp import FastMCP
 from scion_sdk.mcp.destructive import destructive_operation
 
 from data_science_mcp.effects import DESTRUCTIVE, READ_ONLY
+from data_science_mcp.path_policy import (
+    DataPathError,
+    resolve_data_path,
+    resolve_model_reference,
+)
 from data_science_mcp.read_models import DecontaminatedCorpus, DedupedCorpus
 
-_TOKENIZER_REPOSITORY_RE = re.compile(
+_DATASET_REPOSITORY_RE = re.compile(
     r"[A-Za-z0-9][A-Za-z0-9._-]*(?:/[A-Za-z0-9][A-Za-z0-9._-]*)?"
 )
 _CORPUS_SUFFIXES = (".jsonl", ".jsonl.zst", ".txt")
@@ -217,8 +222,6 @@ def register_data_engine_tools(mcp: FastMCP) -> None:
                     "executed": False,
                     "error": "invalid dtype or flush_every boundary",
                 }
-            from data_science_mcp.path_policy import data_root, resolve_data_path
-
             safe_out = resolve_data_path(out_path)
             if not safe_out.name.lower().endswith(_TOKEN_OUTPUT_SUFFIXES):
                 return {
@@ -241,7 +244,7 @@ def register_data_engine_tools(mcp: FastMCP) -> None:
                 dataset_id = spec.get("hf")
                 if (
                     not isinstance(dataset_id, str)
-                    or not _TOKENIZER_REPOSITORY_RE.fullmatch(dataset_id)
+                    or not _DATASET_REPOSITORY_RE.fullmatch(dataset_id)
                     or any(key not in {"hf", "config", "split"} for key in spec)
                     or any(
                         value is not None
@@ -255,6 +258,7 @@ def register_data_engine_tools(mcp: FastMCP) -> None:
                         "executed": False,
                         "error": "invalid Hugging Face dataset reference",
                     }
+                spec = {**spec, "hf": resolve_model_reference(dataset_id)}
             elif not isinstance(spec, list):
                 return {
                     "plan": plan,
@@ -268,20 +272,8 @@ def register_data_engine_tools(mcp: FastMCP) -> None:
                     "executed": False,
                     "error": "options.tokenizer must be a repository ID or local path",
                 }
-            token_path = Path(tok_ref).expanduser()
-            local_tokenizer = (
-                token_path.is_absolute()
-                or tok_ref.startswith((".", "~"))
-                or (data_root() / token_path).exists()
-            )
-            if local_tokenizer:
-                tok_ref = str(resolve_data_path(tok_ref, must_exist=True))
-            elif not _TOKENIZER_REPOSITORY_RE.fullmatch(tok_ref):
-                return {
-                    "plan": plan,
-                    "executed": False,
-                    "error": "invalid tokenizer repository ID",
-                }
+            tok_ref = resolve_model_reference(tok_ref)
+            local_tokenizer = tok_ref.startswith(os.sep)
             try:
                 from transformers import AutoTokenizer
             except ImportError:
@@ -381,6 +373,8 @@ def _result(fn) -> Any:
     """The tool's result, or the reason it failed."""
     try:
         return fn()
+    except DataPathError:
+        raise
     except json.JSONDecodeError as e:
         return {"error": f"invalid json: {type(e).__name__}"}
     except Exception:  # defensive

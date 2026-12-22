@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Security
+- Every file path a tool takes (datasets, corpora, local models, checkpoints and
+  outputs) is resolved under `DATA_SCIENCE_DATA_ROOT` by one loader, and a path
+  outside it is refused as `DATA_PATH_REFUSED`. Relative output and model paths
+  are relative to that root.
 - Every tool now declares its effect. Training, dataset loading, model
   registration, lineage records, file output and uploads are served destructive
   and need an approval; the other tools are served read-only.
